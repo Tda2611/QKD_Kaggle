@@ -788,6 +788,23 @@ class VisionTransformer(nn.Module):
         res['features'] = outcome
         return res
 
+    def forward_with_adapter(self, x, adapters):
+        """Forward once with an explicitly selected adapter set."""
+        B = x.shape[0]
+        x = self.patch_embed(x)
+        cls_tokens = self.cls_token.expand(B, -1, -1)
+        x = self.pos_drop(torch.cat((cls_tokens, x), dim=1) + self.pos_embed)
+        for idx, blk in enumerate(self.blocks):
+            x = blk(x, adapters[idx])
+        x = self.norm(x)
+        features = x[:, 0]
+        return self.head(features), features
+
+    def forward_all_adapters(self, x):
+        """Return logits/features for all frozen historical adapters."""
+        outputs = [self.forward_with_adapter(x, adapters) for adapters in self.adapter_list]
+        return outputs
+
     def forward_train_quan(self, x):
         """训练阶段前向传播"""
         B = x.shape[0]

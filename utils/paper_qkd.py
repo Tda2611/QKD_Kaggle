@@ -6,6 +6,17 @@ from torch.nn import functional as F
 
 def adapter_task_embedding(adapter, svd_dim=12):
     """Build a normalized task vector from an adapter using truncated SVD."""
+    if hasattr(adapter, "__iter__"):
+        rows = []
+        for layer in adapter:
+            if hasattr(layer, "up_proj"):
+                rows.append(layer.up_proj.weight.detach().float().mean(dim=1))
+        if rows:
+            matrix = torch.stack(rows, dim=0)
+            _, s, vh = torch.linalg.svd(matrix, full_matrices=False)
+            rank = min(svd_dim, s.numel())
+            embedding = (vh[:rank] * s[:rank, None]).mean(dim=0)
+            return F.normalize(embedding, dim=0)
     vectors = [p.detach().float().reshape(-1) for p in adapter.parameters()]
     matrix = torch.stack(vectors, dim=1)
     rank = min(svd_dim, matrix.shape[0], matrix.shape[1])

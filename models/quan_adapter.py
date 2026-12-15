@@ -10,6 +10,7 @@ from utils.inc_net import QuanAdapterNet
 from models.base import BaseLearner
 from utils.toolkit import tensor2numpy
 from torch.distributions.multivariate_normal import MultivariateNormal
+from utils.paper_qkd import adapter_task_embedding, task_relevance, weighted_task_kl, sparsity_loss
 import time
 num_workers = 8
 
@@ -475,8 +476,24 @@ class Learner(BaseLearner):
                 # Loss Computation
                 t2 = time.time()
                 logits = outputs["logits"][:, :self._total_classes]
+                paper_loss = torch.zeros((), device=logits.device)
+                if self.args.get("paper_mode", False) and self._known_classes > 0 and len(self._network.backbone.adapter_list) > 0:
+                    with torch.no_grad():
+                        task_embeddings = torch.stack([
+                            adapter_task_embedding(adapter, self.args.get("svd_dim", 12)).to(logits.device)
+                            for adapter in self._network.backbone.adapter_list
+                        ])
+                        relevance = task_relevance(outputs["features"].detach(), task_embeddings,
+                                                   self.args.get("temperature", 1.0))
+                        old_logits = torch.stack([
+                            old_output[0][:, :self._total_classes]
+                            for old_output in self._network.backbone.forward_all_adapters(inputs)
+                        ], dim=1)
+                    paper_loss = self.args.get("lambda_kd", 1.0) * weighted_task_kl(
+                        old_logits, logits, relevance, self.args.get("temperature", 1.0)
+                    ) + self.args.get("lambda_sparse", 0.05) * sparsity_loss(relevance)
                 logits[:, :self._known_classes] = float('-inf')
-                loss = F.cross_entropy(logits, targets.long())
+                loss = F.cross_entropy(logits, targets.long()) + paper_loss
                 torch.cuda.synchronize(self._device)
                 t3 = time.time()
                 epoch_component_times['loss_computation'] += (t3 - t2)
