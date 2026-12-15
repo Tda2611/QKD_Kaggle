@@ -283,18 +283,39 @@ class CUB(iData):
     class_order = np.arange(200).tolist()
 
     def download_data(self):
-        # Support both /<root>/train and /<root>/cub/train layouts.
         dataset_root = DATA_ROOT
-        if not os.path.isdir(os.path.join(dataset_root, "train")):
-            dataset_root = os.path.join(dataset_root, "cub")
-        train_dir = os.path.join(dataset_root, "train")
-        test_dir = os.path.join(dataset_root, "test")
+        if os.path.isdir(os.path.join(dataset_root, "train")):
+            train_dset = datasets.ImageFolder(os.path.join(dataset_root, "train"))
+            test_dset = datasets.ImageFolder(os.path.join(dataset_root, "test"))
+            self.train_data, self.train_targets = split_images_labels(train_dset.imgs)
+            self.test_data, self.test_targets = split_images_labels(test_dset.imgs)
+            return
 
-        train_dset = datasets.ImageFolder(train_dir)
-        test_dset = datasets.ImageFolder(test_dir)
+        # Raw CUB-200-2011 layout: images + annotation text files.
+        cub_root = os.path.join(dataset_root, "CUB_200_2011")
+        images_root = os.path.join(cub_root, "images")
 
-        self.train_data, self.train_targets = split_images_labels(train_dset.imgs)
-        self.test_data, self.test_targets = split_images_labels(test_dset.imgs)
+        def read_pairs(filename):
+            with open(os.path.join(cub_root, filename), "r") as f:
+                return {int(line.split()[0]): line.split(maxsplit=1)[1].strip() for line in f}
+
+        image_paths = read_pairs("images.txt")
+        labels = read_pairs("image_class_labels.txt")
+        split = read_pairs("train_test_split.txt")
+
+        train_items, train_targets, test_items, test_targets = [], [], [], []
+        for image_id, relative_path in image_paths.items():
+            item = os.path.join(images_root, relative_path)
+            target = int(labels[image_id]) - 1
+            if int(split[image_id]) == 1:
+                train_items.append(item)
+                train_targets.append(target)
+            else:
+                test_items.append(item)
+                test_targets.append(target)
+
+        self.train_data, self.train_targets = np.array(train_items), np.array(train_targets)
+        self.test_data, self.test_targets = np.array(test_items), np.array(test_targets)
 
 
 class objectnet(iData):
