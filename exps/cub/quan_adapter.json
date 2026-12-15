@@ -41,6 +41,12 @@
     "anchors_per_task": 20,
     "ema_decay": 0.99,
 
+    "paper_mode": true,
+    "svd_dim": 12,
+    "lambda_kd": 1.0,
+    "lambda_sparse": 0.05,
+    "temperature": 1.0,
+
     "crct_epochs": 30,
     "ca_lr": 0.005,
     "ca_storage_efficient_method": "covariance", 
