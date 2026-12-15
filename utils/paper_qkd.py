@@ -18,11 +18,9 @@ def adapter_task_embedding(adapter, svd_dim=12):
             embedding = (vh[:rank] * s[:rank, None]).mean(dim=0)
             return F.normalize(embedding, dim=0)
     vectors = [p.detach().float().reshape(-1) for p in adapter.parameters()]
-    matrix = torch.stack(vectors, dim=1)
-    rank = min(svd_dim, matrix.shape[0], matrix.shape[1])
-    u, s, _ = torch.linalg.svd(matrix, full_matrices=False)
-    embedding = (u[:, :rank] * s[:rank]).mean(dim=1)
-    return F.normalize(embedding, dim=0)
+    if not vectors:
+        raise ValueError("adapter has no parameters")
+    return F.normalize(torch.cat(vectors), dim=0)
 
 
 def task_relevance(sample_features, task_embeddings, temperature=1.0):
