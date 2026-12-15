@@ -283,9 +283,12 @@ class CUB(iData):
     class_order = np.arange(200).tolist()
 
     def download_data(self):
-        # assert 0, "You should specify the folder of your dataset"
-        train_dir = _data_path("cub", "train")
-        test_dir = _data_path("cub", "test")
+        # Support both /<root>/train and /<root>/cub/train layouts.
+        dataset_root = DATA_ROOT
+        if not os.path.isdir(os.path.join(dataset_root, "train")):
+            dataset_root = os.path.join(dataset_root, "cub")
+        train_dir = os.path.join(dataset_root, "train")
+        test_dir = os.path.join(dataset_root, "test")
 
         train_dset = datasets.ImageFolder(train_dir)
         test_dset = datasets.ImageFolder(test_dir)
