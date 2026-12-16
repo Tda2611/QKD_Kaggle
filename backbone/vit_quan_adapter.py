@@ -439,6 +439,27 @@ class QuantumTaskIdentifier(nn.Module):
             predicted_tasks[unknown_mask] = max(0, latest_task)
         return predicted_tasks, confidences
 
+    def predict_task_relevance(self, features: torch.Tensor, temperature: float = 1.0):
+        """Return softmax relevance over every active historical task."""
+        quantum_state = self.encoder(features)
+        for layer_gates in self.quantum_layers:
+            for gate in layer_gates:
+                quantum_state = gate(quantum_state)
+
+        scores = torch.full(
+            (features.size(0), self.max_tasks), -1e4,
+            device=features.device, dtype=features.dtype
+        )
+        for task_id in range(self.max_tasks):
+            if not self.task_active[task_id]:
+                continue
+            for anchor_idx in range(self.anchors_per_task):
+                if self.anchor_counts[task_id, anchor_idx] > 0:
+                    anchor = self.task_anchors[task_id, anchor_idx:anchor_idx + 1]
+                    fidelity = self._compute_fidelity(quantum_state, anchor)
+                    scores[:, task_id] = torch.maximum(scores[:, task_id], fidelity.expand(features.size(0)))
+        return torch.softmax(scores / max(temperature, 1e-6), dim=-1)
+
     def get_task_info(self):
         """获取任务信息统计"""
         info = {}
@@ -846,33 +867,26 @@ class VisionTransformer(nn.Module):
         features_for_quantum = x_temp[:, 0]  # [B, embed_dim]
         # 量子任务识别：锚点保真度计算
         with torch.no_grad():
-            predicted_tasks, confidence = self.quantum_identifier.predict_task(features_for_quantum)
+            relevance = self.quantum_identifier.predict_task_relevance(features_for_quantum)
 
-        # 根据预测的任务使用对应的adapter
-        outputs = []
-        for b in range(B):
-            task_id = predicted_tasks[b].item()
-
-            # 处理未知任务：使用当前任务
-            if task_id < 0 or task_id >= len(self.adapter_list) + 1:
-                task_id = self.cur_task_id - 1 if self.cur_task_id > 0 else 0
-
-            x_single = x_init[b:b+1]
-
-            # 选择对应的adapter
-            if task_id < len(self.adapter_list):
-                adapters = self.adapter_list[task_id]
-            else:
-                adapters = self.cur_adapter
-
-            # 通过blocks with selected adapter
+        # Paper-style weighted multi-adapter fusion instead of hard top-1 routing.
+        adapter_features = []
+        for adapters in self.adapter_list:
+            x_adapter = x_init
             for i, blk in enumerate(self.blocks):
-                x_single = blk(x_single, adapters[i])
+                x_adapter = blk(x_adapter, adapters[i])
+            x_adapter = self.norm(x_adapter)[:, 0]
+            adapter_features.append(x_adapter)
 
-            x_single = self.norm(x_single)
-            outputs.append(x_single[:, 0])
-
-        outcome = torch.cat(outputs, dim=0)
+        if adapter_features:
+            stacked = torch.stack(adapter_features, dim=1)
+            weights = relevance[:, :len(adapter_features)].unsqueeze(-1)
+            weights = weights / (weights.sum(dim=1, keepdim=True) + 1e-8)
+            outcome = (stacked * weights).sum(dim=1)
+            predicted_tasks = relevance[:, :len(adapter_features)].argmax(dim=1)
+        else:
+            outcome = features_for_quantum
+            predicted_tasks = torch.zeros(B, dtype=torch.long, device=x.device)
 
         res = dict()
         res['x'] = outcome
