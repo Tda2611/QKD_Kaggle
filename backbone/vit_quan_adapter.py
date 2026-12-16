@@ -45,21 +45,24 @@ class ParameterizedQuantumGate(QuantumGate):
     def forward(self, state: torch.Tensor) -> torch.Tensor:
         batch_size = state.size(0)
         device = state.device
+        theta_scalar = self.theta.squeeze()
 
         if self.gate_type == 'RY':
-            cos_half = torch.cos(self.theta / 2)
-            sin_half = torch.sin(self.theta / 2)
-            gate_matrix = torch.tensor([
-                [cos_half, -sin_half],
-                [sin_half, cos_half]
-            ], device=device, dtype=state.dtype)
+            cos_half = torch.cos(theta_scalar / 2).to(state.dtype)
+            sin_half = torch.sin(theta_scalar / 2).to(state.dtype)
+            gate_matrix = torch.stack([
+                torch.stack([cos_half, -sin_half]),
+                torch.stack([sin_half, cos_half])
+            ]).to(device)
         elif self.gate_type == 'RZ':
-            exp_pos = torch.exp(1j * self.theta / 2)
-            exp_neg = torch.exp(-1j * self.theta / 2)
-            gate_matrix = torch.tensor([
-                [exp_neg, 0],
-                [0, exp_pos]
-            ], device=device, dtype=state.dtype)
+            theta = theta_scalar.to(state.dtype)
+            exp_pos = torch.exp(1j * theta / 2)
+            exp_neg = torch.exp(-1j * theta / 2)
+            zero = torch.zeros_like(exp_pos)
+            gate_matrix = torch.stack([
+                torch.stack([exp_neg, zero]),
+                torch.stack([zero, exp_pos])
+            ]).to(device)
         else:
             raise ValueError(f"Unsupported gate type: {self.gate_type}")
 
@@ -456,8 +459,14 @@ class QuantumTaskIdentifier(nn.Module):
             for anchor_idx in range(self.anchors_per_task):
                 if self.anchor_counts[task_id, anchor_idx] > 0:
                     anchor = self.task_anchors[task_id, anchor_idx:anchor_idx + 1]
-                    fidelity = self._compute_fidelity(quantum_state, anchor)
-                    scores[:, task_id] = torch.maximum(scores[:, task_id], fidelity.expand(features.size(0)))
+                    if self.use_pqk:
+                        fidelity = self._compute_fidelity(quantum_state, anchor)
+                        fidelity = fidelity.expand(features.size(0))
+                    else:
+                        state = quantum_state / (torch.linalg.vector_norm(quantum_state, dim=-1, keepdim=True) + 1e-8)
+                        anchor_norm = anchor / (torch.linalg.vector_norm(anchor, dim=-1, keepdim=True) + 1e-8)
+                        fidelity = torch.abs(torch.sum(torch.conj(state) * anchor_norm, dim=-1)) ** 2
+                    scores[:, task_id] = torch.maximum(scores[:, task_id], fidelity.to(scores.dtype))
         return torch.softmax(scores / max(temperature, 1e-6), dim=-1)
 
     def get_task_info(self):
