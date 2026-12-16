@@ -26,7 +26,7 @@
   "anchors_per_task": 20,
   "ema_decay": 0.99,
   "svd_dim": 12,
-  "routing_mode": "svd",
+  "routing_mode": "hybrid",
   "infer_mode": "fuse",
   "lambda_kd": 1.0,
   "lambda_s": 0.05,

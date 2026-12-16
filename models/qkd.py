@@ -207,7 +207,9 @@ class Learner(BaseLearner):
                     with torch.no_grad(), self._amp():
                         olds = [net.encode(x, ad).float() for ad in net.adapters]
                     h = olds[0]                                  # h = f_ViT(x; A_1)
-                    if self.routing_mode == "svd":
+                    if self.routing_mode == "hybrid":
+                        p, _ = net.route_hybrid(h, t)
+                    elif self.routing_mode == "svd":
                         p = net.svd_task_fidelity(h, t)
                         if p is None:
                             p = task_fidelity(ident, quantum_state(ident, h))[:, :t]

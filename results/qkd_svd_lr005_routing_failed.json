@@ -1,0 +1,17 @@
+{
+  "name": "qkd_svd_lr005_routing_failed",
+  "model": "qkd",
+  "dataset": "cub",
+  "split": "B0-Inc20",
+  "seed": 1993,
+  "init_lr": 0.05,
+  "routing_mode": "svd",
+  "infer_mode": "fuse",
+  "tasks_completed": 10,
+  "average_accuracy_cnn": 93.034,
+  "forgetting_cnn": 4.487777777777776,
+  "routing_accuracy_final": 9.92,
+  "routing_accuracy_curve": [100.0, 48.87, 34.39, 24.52, 19.76, 16.16, 14.04, 12.44, 10.57, 9.92],
+  "source": "Kaggle log pasted by user",
+  "status": "diagnostic; SVD routing collapses as task count grows"
+}

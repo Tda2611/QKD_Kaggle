@@ -137,6 +137,16 @@ class QKDViT(nn.Module):
         return score, score.argmax(-1)
 
     @torch.no_grad()
+    def route_hybrid(self, h, T):
+        """Blend SVD task-state routing with the original anchor routing."""
+        svd_score, _ = self.route_svd(h, T)
+        anchor_score, _ = self.route(h, T)
+        svd_prob = torch.softmax(svd_score, dim=-1)
+        anchor_prob = torch.softmax(anchor_score, dim=-1)
+        score = 0.5 * svd_prob + 0.5 * anchor_prob
+        return score, score.argmax(-1)
+
+    @torch.no_grad()
     def svd_task_fidelity(self, h, T):
         """Fidelity between sample quantum states and reconstructed SVD task states."""
         if self.task_embeddings.ndim != 2 or self.task_embeddings.shape[0] < T:
@@ -157,7 +167,9 @@ class QKDViT(nn.Module):
         if T == 1:
             return self.head(h1), torch.zeros(x.shape[0], dtype=torch.long, device=x.device)
         hq = h1 if input_adapter else self.encode(x).float()
-        if getattr(self, "routing_mode", "anchor") == "svd":
+        if getattr(self, "routing_mode", "anchor") == "hybrid":
+            fid, sel = self.route_hybrid(hq, T)
+        elif getattr(self, "routing_mode", "anchor") == "svd":
             fid, sel = self.route_svd(hq, T)
         else:
             fid, sel = self.route(hq, T)
