@@ -1,0 +1,23 @@
+{
+  "name": "paper_v2_lr005",
+  "model": "quan_adapter",
+  "paper_mode": true,
+  "dataset": "cub",
+  "split": "B0-Inc20",
+  "seed": 1993,
+  "epochs_per_task": 20,
+  "init_lr": 0.05,
+  "tasks_completed": 10,
+  "average_accuracy_cnn": 92.502,
+  "final_accuracy_cnn": 88.85,
+  "final_task_accuracy_cnn": 86.96,
+  "final_old_accuracy_cnn": 89.06,
+  "final_top5_accuracy_cnn": 98.46,
+  "task_correct": 89.81705212288574,
+  "task_accuracy": 97.87711425612703,
+  "forgetting_cnn": 3.1800000000000006,
+  "top1_curve": [97.3, 96.6, 95.08, 93.83, 92.89, 91.11, 90.01, 89.69, 89.66, 88.85],
+  "top5_curve": [99.83, 99.56, 99.65, 99.48, 99.34, 99.16, 99.04, 98.92, 98.64, 98.46],
+  "source": "Kaggle log pasted by user",
+  "accuracy_matrix": null
+}
