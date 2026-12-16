@@ -1,0 +1,10 @@
+{
+  "name": "baseline_v1",
+  "mode": "paper_mode=false",
+  "dataset": "CUB-200-2011",
+  "protocol": "B0-Inc20",
+  "seed": 1993,
+  "average_accuracy_cnn": 92.557,
+  "forgetting_cnn": 3.8788888888888886,
+  "notes": "Baseline on the Kaggle-compatible pipeline; not the untouched original repository because the original does not support the raw CUB layout directly."
+}

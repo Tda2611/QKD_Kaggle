@@ -1,0 +1,15 @@
+{
+  "name": "paper_v1",
+  "mode": "paper_mode=true",
+  "dataset": "CUB-200-2011",
+  "protocol": "B0-Inc20",
+  "seed": 1993,
+  "init_lr": 0.008,
+  "average_accuracy_cnn": 92.553,
+  "final_accuracy_cnn": 88.61,
+  "final_top5_accuracy_cnn": 98.31,
+  "forgetting_cnn": 3.4344444444444426,
+  "cnn_top1_curve": [97.13, 97.29, 95.55, 93.83, 92.79, 91.2, 90.11, 89.56, 89.46, 88.61],
+  "cnn_top5_curve": [99.16, 99.56, 99.59, 99.3, 99.1, 99.02, 98.94, 98.85, 98.56, 98.31],
+  "notes": "Full 10-task run on Kaggle using the Kaggle-compatible pipeline."
+}
