@@ -10,7 +10,7 @@ from utils.inc_net import QuanAdapterNet
 from models.base import BaseLearner
 from utils.toolkit import tensor2numpy
 from torch.distributions.multivariate_normal import MultivariateNormal
-from utils.paper_qkd import adapter_task_embedding, task_relevance, weighted_task_kl, sparsity_loss
+from backbone.paper_qkd import TaskInteractionDistillation, sparsity_regularization
 import time
 num_workers = 8
 
@@ -28,6 +28,15 @@ class Learner(BaseLearner):
         self.inc = args["increment"]
 
         self.quantum_epochs = args["quantum_epochs"]
+        self.method_variant = args.get("method_variant", "anchor_router")
+        self.paper_qkd = self.method_variant == "paper_qkd"
+        self.lambda_kd = args.get("lambda_kd", 1.0)
+        self.lambda_sparse = args.get("lambda_sparse", 0.05)
+        self.sparsity_mode = args.get("sparsity_mode", "paper_exact")
+        self.classifier_alignment = args.get("classifier_alignment", True)
+        self.task_interaction_kd = TaskInteractionDistillation(
+            temperature=args.get("kd_temperature", 1.0)
+        )
 
         self.ca_lr = args["ca_lr"]
         self.crct_epochs = args["crct_epochs"]
@@ -36,7 +45,12 @@ class Learner(BaseLearner):
         self.cls2task = dict()
 
         for n, p in self._network.backbone.named_parameters():
-            if 'adapter' not in n and 'head' not in n and 'quantum' not in n:
+            if (
+                'adapter' not in n
+                and 'head' not in n
+                and 'quantum' not in n
+                and 'qgtm' not in n
+            ):
                 p.requires_grad = False
         
         total_params = sum(p.numel() for p in self._network.backbone.parameters())
@@ -109,15 +123,21 @@ class Learner(BaseLearner):
         self._network.backbone.add_adapter_to_list()
 
         # 阶段2: 训练量子识别器
-        logging.info(f"Stage 2: Training Quantum Task Identifier for Task {self._cur_task}")
-        quantum_start_time = time.time()
-        self._train_quantum_identifier(train_loader)
-        quantum_end_time = time.time()
-        quantum_time = quantum_end_time - quantum_start_time
+        if self.paper_qkd:
+            # QGTM is optimized jointly with the current adapter.  In the
+            # paper-exact mode its signal is QKD; the ablation also uses CE.
+            quantum_time = 0.0
+        else:
+            logging.info(f"Stage 2: Training Quantum Task Identifier for Task {self._cur_task}")
+            quantum_start_time = time.time()
+            self._train_quantum_identifier(train_loader)
+            quantum_end_time = time.time()
+            quantum_time = quantum_end_time - quantum_start_time
 
-        self._compute_mean(self._network)
-        if self._cur_task > 0:
-            self.classifer_align(self._network)
+        if self.classifier_alignment:
+            self._compute_mean(self._network)
+            if self._cur_task > 0:
+                self.classifer_align(self._network)
 
         train_end_time = time.time()
         total_train_time = train_end_time - train_start_time
@@ -449,8 +469,17 @@ class Learner(BaseLearner):
         for _, epoch in enumerate(prog_bar):
             epoch_start_time = time.time()
             self._network.backbone.train()
+            if self.paper_qkd:
+                self._network.backbone.refresh_current_task_representation()
 
             losses = 0.0
+            ce_losses = 0.0
+            kd_losses = 0.0
+            sparse_losses = 0.0
+            alpha_sum = None
+            alpha_count = 0
+            qgtm_grad_norm_sum = 0.0
+            qgtm_grad_steps = 0
             correct, total = 0, 0
             samples_processed = 0
 
@@ -475,25 +504,41 @@ class Learner(BaseLearner):
 
                 # Loss Computation
                 t2 = time.time()
-                logits = outputs["logits"][:, :self._total_classes]
-                paper_loss = torch.zeros((), device=logits.device)
-                if self.args.get("paper_mode", False) and self._known_classes > 0 and len(self._network.backbone.adapter_list) > 0:
-                    with torch.no_grad():
-                        task_embeddings = torch.stack([
-                            adapter_task_embedding(adapter, self.args.get("svd_dim", 12)).to(logits.device)
-                            for adapter in self._network.backbone.adapter_list
-                        ])
-                        relevance = task_relevance(outputs["features"].detach(), task_embeddings,
-                                                   self.args.get("temperature", 1.0))
-                        old_logits = torch.stack([
-                            old_output[0][:, :self._total_classes]
-                            for old_output in self._network.backbone.forward_all_adapters(inputs)
-                        ], dim=1)
-                    paper_loss = self.args.get("lambda_kd", 1.0) * weighted_task_kl(
-                        old_logits, logits, relevance, self.args.get("temperature", 1.0)
-                    ) + self.args.get("lambda_sparse", 0.05) * sparsity_loss(relevance)
+                raw_logits = outputs["logits"][:, :self._total_classes]
+                logits = raw_logits.clone()
                 logits[:, :self._known_classes] = float('-inf')
-                loss = F.cross_entropy(logits, targets.long()) + paper_loss
+                loss_ce = F.cross_entropy(logits, targets.long())
+                loss_kd = raw_logits.new_zeros(())
+                loss_sparse = raw_logits.new_zeros(())
+                if self.paper_qkd and 'teacher_logits' in outputs:
+                    # Distill only previously learned classes.  Including the
+                    # current classes makes frozen teachers supervise logits for
+                    # classes they never learned and directly conflicts with CE.
+                    teacher_logits = outputs['teacher_logits'][
+                        :, :, :self._known_classes
+                    ]
+                    teacher_alpha = outputs['teacher_alpha']
+                    loss_kd = self.task_interaction_kd(
+                        outputs['student_logits'][:, :self._known_classes],
+                        teacher_logits,
+                        teacher_alpha,
+                    )
+                    alpha = outputs['task_alpha']
+                    loss_sparse = sparsity_regularization(
+                        alpha, self.sparsity_mode
+                    )
+                    batch_alpha_sum = alpha.detach().sum(dim=0)
+                    alpha_sum = (
+                        batch_alpha_sum
+                        if alpha_sum is None
+                        else alpha_sum + batch_alpha_sum
+                    )
+                    alpha_count += alpha.shape[0]
+                loss = (
+                    loss_ce
+                    + self.lambda_kd * loss_kd
+                    + self.lambda_sparse * loss_sparse
+                )
                 torch.cuda.synchronize(self._device)
                 t3 = time.time()
                 epoch_component_times['loss_computation'] += (t3 - t2)
@@ -502,6 +547,16 @@ class Learner(BaseLearner):
                 t4 = time.time()
                 optimizer.zero_grad()
                 loss.backward()
+                if self.paper_qkd and hasattr(self._network.backbone, 'qgtm'):
+                    squared_norm = 0.0
+                    has_qgtm_grad = False
+                    for parameter in self._network.backbone.qgtm.parameters():
+                        if parameter.grad is not None:
+                            squared_norm += parameter.grad.detach().norm().item() ** 2
+                            has_qgtm_grad = True
+                    if has_qgtm_grad:
+                        qgtm_grad_norm_sum += squared_norm ** 0.5
+                        qgtm_grad_steps += 1
                 torch.cuda.synchronize(self._device)
                 t5 = time.time()
                 epoch_component_times['backward'] += (t5 - t4)
@@ -514,6 +569,9 @@ class Learner(BaseLearner):
                 epoch_component_times['optimizer_step'] += (t7 - t6)
 
                 losses += loss.item()
+                ce_losses += loss_ce.item()
+                kd_losses += loss_kd.item()
+                sparse_losses += loss_sparse.item()
 
                 _, preds = torch.max(logits, dim=1)
                 correct += preds.eq(targets.expand_as(preds)).cpu().sum()
@@ -544,6 +602,19 @@ class Learner(BaseLearner):
                     epoch_time,
                     epoch_throughput,
                 )
+            if self.paper_qkd:
+                info += " [CE {:.3f}, QKD {:.3f}, Sparse {:.3f}]".format(
+                    ce_losses / len(train_loader),
+                    kd_losses / len(train_loader),
+                    sparse_losses / len(train_loader),
+                )
+                if alpha_sum is not None and alpha_count > 0:
+                    alpha_mean = (alpha_sum / alpha_count).cpu().tolist()
+                    mean_grad_norm = qgtm_grad_norm_sum / max(qgtm_grad_steps, 1)
+                    info += " [Alpha_mean {}, QGTM_grad {:.3e}]".format(
+                        [round(value, 4) for value in alpha_mean],
+                        mean_grad_norm,
+                    )
 
             prog_bar.set_description(info)
 
@@ -582,6 +653,11 @@ class Learner(BaseLearner):
 
         if calc_task_acc:
             task_correct, task_acc, total = 0, 0, 0
+        qgtm_correct = 0
+        qgtm_total = 0
+        qgtm_confusion = None
+        qgtm_alpha_sums = None
+        qgtm_task_counts = None
         self._network.eval()
         y_pred, y_true = [], []
 
@@ -598,7 +674,7 @@ class Learner(BaseLearner):
             test_batch = inputs.to(self._device)
             break
 
-        if test_batch is not None:
+        if test_batch is not None and self.args.get("benchmark_inference", True):
             # Warm-up (batch=1)
             single_input = test_batch[0:1]
             for _ in range(warmup_iterations):
@@ -659,6 +735,42 @@ class Learner(BaseLearner):
                 predicts = torch.topk(logits, k=self.topk, dim=1, largest=True, sorted=True)[1]
                 y_pred.append(predicts.cpu().numpy())
                 y_true.append(targets.cpu().numpy())
+                if self.paper_qkd and 'predicted_tasks' in outputs:
+                    true_task_ids = torch.where(
+                        targets < self.init_cls,
+                        torch.zeros_like(targets),
+                        1 + (targets - self.init_cls) // self.inc,
+                    ).long().to(self._device)
+                    predicted_tasks = outputs['predicted_tasks']
+                    num_seen_tasks = self._cur_task + 1
+                    if qgtm_confusion is None:
+                        qgtm_confusion = torch.zeros(
+                            num_seen_tasks,
+                            num_seen_tasks,
+                            dtype=torch.long,
+                            device=self._device,
+                        )
+                        qgtm_alpha_sums = torch.zeros(
+                            num_seen_tasks,
+                            num_seen_tasks,
+                            device=self._device,
+                        )
+                        qgtm_task_counts = torch.zeros(
+                            num_seen_tasks,
+                            device=self._device,
+                        )
+                    qgtm_correct += (predicted_tasks == true_task_ids).sum().item()
+                    qgtm_total += len(true_task_ids)
+                    alpha = outputs['task_alpha']
+                    for true_id in range(num_seen_tasks):
+                        mask = true_task_ids == true_id
+                        if mask.any():
+                            qgtm_task_counts[true_id] += mask.sum()
+                            qgtm_alpha_sums[true_id] += alpha[mask].sum(dim=0)
+                            for predicted_id in range(num_seen_tasks):
+                                qgtm_confusion[true_id, predicted_id] += (
+                                    predicted_tasks[mask] == predicted_id
+                                ).sum()
                 if calc_task_acc:
                     task_ids = (targets - self.init_cls) // self.inc + 1
                     task_logits = torch.zeros(logits.shape).to(self._device)
@@ -683,6 +795,17 @@ class Learner(BaseLearner):
         if calc_task_acc:
             logging.info("Task correct: {}".format(tensor2numpy(task_correct) * 100 / total))
             logging.info("Task acc: {}".format(tensor2numpy(task_acc) * 100 / total))
+        if self.paper_qkd and qgtm_total > 0:
+            mean_alpha_by_task = qgtm_alpha_sums / qgtm_task_counts.clamp_min(1).unsqueeze(1)
+            logging.info("QGTM routing accuracy: {:.2f}".format(
+                100.0 * qgtm_correct / qgtm_total
+            ))
+            logging.info("QGTM routing confusion (rows=true, cols=pred):\n{}".format(
+                qgtm_confusion.cpu().numpy()
+            ))
+            logging.info("QGTM mean alpha by true task:\n{}".format(
+                mean_alpha_by_task.cpu().numpy()
+            ))
         return np.concatenate(y_pred), np.concatenate(y_true)
     
     @torch.no_grad()

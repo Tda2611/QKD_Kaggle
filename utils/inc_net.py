@@ -27,20 +27,31 @@ def get_backbone(args, pretrained=False):
                 vpt_on=False,
                 vpt_num=0,
                 # Quantum related
+                method_variant=args.get("method_variant", "anchor_router"),
                 n_qubits=args.get("n_qubits", 6),
                 quantum_layers=args.get("quantum_layers", 3),
                 max_tasks=args.get("nb_tasks", 10),
                 anchors_per_task=args.get("anchors_per_task", 3),
                 ema_decay=args.get("ema_decay", 0.999),
+                svd_dim=args.get("svd_dim", 12),
+                qgtm_temperature=args.get("qgtm_temperature", 1.0),
+                routing_controller=args.get("routing_controller", "quantum"),
+                training_routing=args.get("training_routing", "historical_only"),
+                inference_routing=args.get("inference_routing", "weighted_fusion"),
+                pretrained_checkpoint=args.get(
+                    "pretrained_checkpoint", checkpoint_path_in21k
+                ),
                 _device = args["device"][0]
             )
             if name == "vit_base_patch16_224_quan_adapter":
                 model = vit_quan_adapter.vit_base_patch16_224_quan_adapter(num_classes=args["nb_classes"],
-                    global_pool=False, drop_path_rate=0.0, tuning_config=tuning_config)
+                    global_pool=False, drop_path_rate=0.0, tuning_config=tuning_config,
+                    checkpoint_path=args.get("pretrained_checkpoint", checkpoint_path_in1k))
                 model.out_dim=768
             elif name == "vit_base_patch16_224_in21k_quan_adapter":
                 model = vit_quan_adapter.vit_base_patch16_224_in21k_quan_adapter(num_classes=args["nb_classes"],
-                    global_pool=False, drop_path_rate=0.0, tuning_config=tuning_config)
+                    global_pool=False, drop_path_rate=0.0, tuning_config=tuning_config,
+                    checkpoint_path=tuning_config.pretrained_checkpoint)
                 model.out_dim=768
             else:
                 raise NotImplementedError("Unknown type {}".format(name))

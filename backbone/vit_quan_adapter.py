@@ -3,6 +3,7 @@
 # --------------------------------------------------------
 
 import math
+import os
 import torch
 import torch.nn as nn
 from timm.models.layers import DropPath
@@ -11,19 +12,22 @@ from functools import partial
 from collections import OrderedDict
 from timm.models.vision_transformer import PatchEmbed
 import copy
-import os
 
-PRETRAIN_ROOT = os.environ.get("QKD_PRETRAIN_ROOT", "/pretrains")
+from backbone.paper_qkd import (
+    QuantumGatedTaskModulation,
+    TaskRepresentationBank,
+    weighted_adapter_fusion,
+)
 
 
-def _load_pretrained_vit(model_name, checkpoint_name):
-    """Use a local NPZ when available; otherwise let timm download weights."""
-    checkpoint_path = os.path.join(PRETRAIN_ROOT, checkpoint_name)
-    if os.path.isfile(checkpoint_path):
-        return timm.create_model(model_name, pretrained=False, num_classes=0,
-                                  checkpoint_path=checkpoint_path)
-    print(f"Local checkpoint not found at {checkpoint_path}; using timm pretrained weights.")
-    return timm.create_model(model_name, pretrained=True, num_classes=0)
+def _resolve_checkpoint(path):
+    expanded = os.path.expanduser(path)
+    if os.path.isfile(expanded):
+        return expanded
+    cached = os.path.expanduser(
+        os.path.join("~/.cache/torch/hub/checkpoints", os.path.basename(expanded))
+    )
+    return cached if os.path.isfile(cached) else expanded
 
 # ============ Quantum Circuit Components ============
 
@@ -45,24 +49,28 @@ class ParameterizedQuantumGate(QuantumGate):
     def forward(self, state: torch.Tensor) -> torch.Tensor:
         batch_size = state.size(0)
         device = state.device
-        theta_scalar = self.theta.squeeze()
 
         if self.gate_type == 'RY':
-            cos_half = torch.cos(theta_scalar / 2).to(state.dtype)
-            sin_half = torch.sin(theta_scalar / 2).to(state.dtype)
-            gate_matrix = torch.stack([
-                torch.stack([cos_half, -sin_half]),
-                torch.stack([sin_half, cos_half])
-            ]).to(device)
+            cos_half = torch.cos(self.theta / 2)
+            sin_half = torch.sin(self.theta / 2)
+            # torch.tensor([...]) copies tensor values and detaches them from the
+            # autograd graph.  Stack the entries instead so theta is trainable.
+            gate_matrix = torch.stack(
+                (
+                    torch.stack((cos_half, -sin_half)),
+                    torch.stack((sin_half, cos_half)),
+                )
+            ).squeeze(-1).to(device=device, dtype=state.dtype)
         elif self.gate_type == 'RZ':
-            theta = theta_scalar.to(state.dtype)
-            exp_pos = torch.exp(1j * theta / 2)
-            exp_neg = torch.exp(-1j * theta / 2)
+            exp_pos = torch.exp(1j * self.theta / 2)
+            exp_neg = torch.exp(-1j * self.theta / 2)
             zero = torch.zeros_like(exp_pos)
-            gate_matrix = torch.stack([
-                torch.stack([exp_neg, zero]),
-                torch.stack([zero, exp_pos])
-            ]).to(device)
+            gate_matrix = torch.stack(
+                (
+                    torch.stack((exp_neg, zero)),
+                    torch.stack((zero, exp_pos)),
+                )
+            ).squeeze(-1).to(device=device, dtype=state.dtype)
         else:
             raise ValueError(f"Unsupported gate type: {self.gate_type}")
 
@@ -442,33 +450,6 @@ class QuantumTaskIdentifier(nn.Module):
             predicted_tasks[unknown_mask] = max(0, latest_task)
         return predicted_tasks, confidences
 
-    def predict_task_relevance(self, features: torch.Tensor, temperature: float = 1.0):
-        """Return softmax relevance over every active historical task."""
-        quantum_state = self.encoder(features)
-        for layer_gates in self.quantum_layers:
-            for gate in layer_gates:
-                quantum_state = gate(quantum_state)
-
-        scores = torch.full(
-            (features.size(0), self.max_tasks), -1e4,
-            device=features.device, dtype=features.dtype
-        )
-        for task_id in range(self.max_tasks):
-            if not self.task_active[task_id]:
-                continue
-            for anchor_idx in range(self.anchors_per_task):
-                if self.anchor_counts[task_id, anchor_idx] > 0:
-                    anchor = self.task_anchors[task_id, anchor_idx:anchor_idx + 1]
-                    if self.use_pqk:
-                        fidelity = self._compute_fidelity(quantum_state, anchor)
-                        fidelity = fidelity.expand(features.size(0))
-                    else:
-                        state = quantum_state / (torch.linalg.vector_norm(quantum_state, dim=-1, keepdim=True) + 1e-8)
-                        anchor_norm = anchor / (torch.linalg.vector_norm(anchor, dim=-1, keepdim=True) + 1e-8)
-                        fidelity = torch.abs(torch.sum(torch.conj(state) * anchor_norm, dim=-1)) ** 2
-                    scores[:, task_id] = torch.maximum(scores[:, task_id], fidelity.to(scores.dtype))
-        return torch.softmax(scores / max(temperature, 1e-6), dim=-1)
-
     def get_task_info(self):
         """获取任务信息统计"""
         info = {}
@@ -683,9 +664,43 @@ class VisionTransformer(nn.Module):
             del self.norm
 
         # ====== Task Identifier (支持多种类型) ======
+        self.method_variant = tuning_config.get('method_variant', 'anchor_router')
         identifier_type = tuning_config.get('identifier_type', 'quantum')  # quantum/cosine/mlp/attention/rbf
 
-        if identifier_type == 'quantum':
+        if self.method_variant == 'paper_qkd':
+            self.quantum_identifier = None
+            self.task_representation_bank = TaskRepresentationBank(
+                feature_dim=embed_dim,
+                svd_dim=tuning_config.get('svd_dim', 12),
+            )
+            self.qgtm = QuantumGatedTaskModulation(
+                feature_dim=embed_dim,
+                n_qubits=tuning_config.n_qubits,
+                n_layers=tuning_config.quantum_layers,
+                temperature=tuning_config.get('qgtm_temperature', 1.0),
+            )
+            self.inference_routing = tuning_config.get(
+                'inference_routing', 'weighted_fusion'
+            )
+            self.routing_controller = tuning_config.get(
+                'routing_controller', 'quantum'
+            )
+            if self.routing_controller not in {'quantum', 'uniform'}:
+                raise ValueError(
+                    f"unknown routing_controller: {self.routing_controller}"
+                )
+            self.training_routing = tuning_config.get(
+                'training_routing', 'historical_only'
+            )
+            if self.training_routing not in {
+                'historical_only', 'include_current_fused'
+            }:
+                raise ValueError(
+                    f"unknown training_routing: {self.training_routing}"
+                )
+            self.current_task_representation = None
+            print("Using paper-faithful QGTM with SVD task representations")
+        elif identifier_type == 'quantum':
             self.quantum_identifier = QuantumTaskIdentifier(
                 feature_dim=embed_dim,
                 n_qubits=tuning_config.n_qubits,
@@ -737,7 +752,8 @@ class VisionTransformer(nn.Module):
         else:
             raise ValueError(f"Unknown identifier_type: {identifier_type}")
 
-        print(f"Using {identifier_type.upper()} Task Identifier")
+        if self.method_variant != 'paper_qkd':
+            print(f"Using {identifier_type.upper()} Task Identifier")
 
         # ====== Adapter Management ======
         self.config = tuning_config
@@ -762,7 +778,12 @@ class VisionTransformer(nn.Module):
                 param.requires_grad = True
 
         # 量子电路可训练
-        for param in self.quantum_identifier.parameters():
+        routing_module = (
+            self.qgtm
+            if self.method_variant == 'paper_qkd'
+            else self.quantum_identifier
+        )
+        for param in routing_module.parameters():
             param.requires_grad = True
 
     def get_new_adapter(self):
@@ -779,10 +800,160 @@ class VisionTransformer(nn.Module):
 
     def add_adapter_to_list(self):
         """将当前adapter添加到列表并创建新adapter"""
-        self.adapter_list.append(copy.deepcopy(self.cur_adapter.requires_grad_(False)))
+        frozen_adapter = copy.deepcopy(self.cur_adapter.requires_grad_(False))
+        self.adapter_list.append(frozen_adapter)
+        if self.method_variant == 'paper_qkd':
+            self.task_representation_bank.append(frozen_adapter)
+            self.current_task_representation = None
         self.cur_task_id += 1
         self.get_new_adapter()
+
+    @torch.no_grad()
+    def refresh_current_task_representation(self):
+        if self.method_variant != 'paper_qkd':
+            return None
+        self.current_task_representation = self.task_representation_bank.encode_adapters(
+            self.cur_adapter
+        ).to(self._device)
+        return self.current_task_representation
     
+    def _embed_input(self, x):
+        batch_size = x.shape[0]
+        x = self.patch_embed(x)
+        cls_tokens = self.cls_token.expand(batch_size, -1, -1)
+        x = torch.cat((cls_tokens, x), dim=1)
+        return self.pos_drop(x + self.pos_embed)
+
+    def _features_from_embedded(self, embedded, adapters=None):
+        x = embedded
+        for index, block in enumerate(self.blocks):
+            adapter = None if adapters is None else adapters[index]
+            x = block(x, adapter)
+        if self.global_pool:
+            x = x[:, 1:, :].mean(dim=1)
+            return self.fc_norm(x)
+        return self.norm(x)[:, 0]
+
+    def _paper_task_weights(self, sample_features, task_representations):
+        """Return task scores and weights for the selected ablation controller."""
+        if self.routing_controller == 'quantum':
+            return self.qgtm(sample_features, task_representations)
+        batch_size = sample_features.shape[0]
+        num_tasks = task_representations.shape[0]
+        scores = sample_features.new_zeros(batch_size, num_tasks)
+        alpha = scores.new_full(scores.shape, 1.0 / num_tasks)
+        return scores, alpha
+
+    def forward_train_paper_qkd(self, x):
+        """Train the paper objective or the explicit fused-CE ablation."""
+        embedded = self._embed_input(x)
+        student_features = self._features_from_embedded(embedded, self.cur_adapter)
+
+        old_features = []
+        with torch.no_grad():
+            for adapters in self.adapter_list:
+                old_features.append(self._features_from_embedded(embedded, adapters))
+
+        result = {
+            'x': student_features,
+            'pre_logits': student_features,
+            'features': student_features,
+            'logits': self.head(student_features),
+            'student_logits': self.head(student_features),
+        }
+
+        if not old_features:
+            return result
+
+        sample_features = old_features[0].detach()
+        old_task_representations = self.task_representation_bank.get(
+            len(self.adapter_list)
+        )
+
+        if self.training_routing == 'historical_only':
+            # Equations (12)--(15): alpha covers historical adapters only and
+            # CE is computed from the new adapter, not from fused features.
+            scores, alpha = self._paper_task_weights(
+                sample_features, old_task_representations
+            )
+            teacher_alpha = alpha
+        else:
+            # Stabilized ablation: include the current adapter in the routing
+            # pool so fused CE supplies a direct learning signal to QGTM.
+            if self.current_task_representation is None:
+                self.refresh_current_task_representation()
+            task_representations = torch.cat(
+                (
+                    old_task_representations,
+                    self.current_task_representation.unsqueeze(0),
+                ),
+                dim=0,
+            )
+            scores, alpha = self._paper_task_weights(
+                sample_features, task_representations
+            )
+            all_features = torch.stack(old_features + [student_features], dim=1)
+            fused_features = weighted_adapter_fusion(all_features, alpha)
+            result.update(
+                {
+                    'x': fused_features,
+                    'pre_logits': fused_features,
+                    'features': fused_features,
+                    'logits': self.head(fused_features),
+                }
+            )
+            teacher_alpha = alpha[:, :len(old_features)]
+            teacher_alpha = teacher_alpha / teacher_alpha.sum(
+                dim=-1, keepdim=True
+            ).clamp_min(1e-8)
+
+        result.update(
+            {
+                'task_scores': scores,
+                'task_alpha': alpha,
+                'teacher_alpha': teacher_alpha,
+            }
+        )
+        with torch.no_grad():
+            result['teacher_logits'] = torch.stack(
+                [self.head(features) for features in old_features], dim=1
+            )
+        return result
+
+    def forward_test_with_paper_qkd(self, x):
+        if len(self.adapter_list) == 0:
+            raise RuntimeError("paper QKD inference requires a trained adapter")
+        embedded = self._embed_input(x)
+        sample_features = self._features_from_embedded(embedded, self.adapter_list[0])
+        task_representations = self.task_representation_bank.get(len(self.adapter_list))
+        scores, alpha = self._paper_task_weights(
+            sample_features, task_representations
+        )
+        adapter_features = torch.stack(
+            [
+                self._features_from_embedded(embedded, adapters)
+                for adapters in self.adapter_list
+            ],
+            dim=1,
+        )
+        if self.inference_routing == 'weighted_fusion':
+            outcome = weighted_adapter_fusion(adapter_features, alpha)
+        elif self.inference_routing == 'argmax':
+            selected = alpha.argmax(dim=-1)
+            outcome = adapter_features[
+                torch.arange(adapter_features.shape[0], device=selected.device),
+                selected,
+            ]
+        else:
+            raise ValueError(f"unknown inference routing: {self.inference_routing}")
+        return {
+            'x': outcome,
+            'features': outcome,
+            'task_scores': scores,
+            'task_alpha': alpha,
+            'predicted_tasks': alpha.argmax(dim=-1),
+        }
+
     def forward_head(self, res):
         x = res['x']
 
@@ -817,23 +988,6 @@ class VisionTransformer(nn.Module):
         res['pre_logits'] = outcome
         res['features'] = outcome
         return res
-
-    def forward_with_adapter(self, x, adapters):
-        """Forward once with an explicitly selected adapter set."""
-        B = x.shape[0]
-        x = self.patch_embed(x)
-        cls_tokens = self.cls_token.expand(B, -1, -1)
-        x = self.pos_drop(torch.cat((cls_tokens, x), dim=1) + self.pos_embed)
-        for idx, blk in enumerate(self.blocks):
-            x = blk(x, adapters[idx])
-        x = self.norm(x)
-        features = x[:, 0]
-        return self.head(features), features
-
-    def forward_all_adapters(self, x):
-        """Return logits/features for all frozen historical adapters."""
-        outputs = [self.forward_with_adapter(x, adapters) for adapters in self.adapter_list]
-        return outputs
 
     def forward_train_quan(self, x):
         """训练阶段前向传播"""
@@ -876,26 +1030,33 @@ class VisionTransformer(nn.Module):
         features_for_quantum = x_temp[:, 0]  # [B, embed_dim]
         # 量子任务识别：锚点保真度计算
         with torch.no_grad():
-            relevance = self.quantum_identifier.predict_task_relevance(features_for_quantum)
+            predicted_tasks, confidence = self.quantum_identifier.predict_task(features_for_quantum)
 
-        # Paper-style weighted multi-adapter fusion instead of hard top-1 routing.
-        adapter_features = []
-        for adapters in self.adapter_list:
-            x_adapter = x_init
+        # 根据预测的任务使用对应的adapter
+        outputs = []
+        for b in range(B):
+            task_id = predicted_tasks[b].item()
+
+            # 处理未知任务：使用当前任务
+            if task_id < 0 or task_id >= len(self.adapter_list) + 1:
+                task_id = self.cur_task_id - 1 if self.cur_task_id > 0 else 0
+
+            x_single = x_init[b:b+1]
+
+            # 选择对应的adapter
+            if task_id < len(self.adapter_list):
+                adapters = self.adapter_list[task_id]
+            else:
+                adapters = self.cur_adapter
+
+            # 通过blocks with selected adapter
             for i, blk in enumerate(self.blocks):
-                x_adapter = blk(x_adapter, adapters[i])
-            x_adapter = self.norm(x_adapter)[:, 0]
-            adapter_features.append(x_adapter)
+                x_single = blk(x_single, adapters[i])
 
-        if adapter_features:
-            stacked = torch.stack(adapter_features, dim=1)
-            weights = relevance[:, :len(adapter_features)].unsqueeze(-1)
-            weights = weights / (weights.sum(dim=1, keepdim=True) + 1e-8)
-            outcome = (stacked * weights).sum(dim=1)
-            predicted_tasks = relevance[:, :len(adapter_features)].argmax(dim=1)
-        else:
-            outcome = features_for_quantum
-            predicted_tasks = torch.zeros(B, dtype=torch.long, device=x.device)
+            x_single = self.norm(x_single)
+            outputs.append(x_single[:, 0])
+
+        outcome = torch.cat(outputs, dim=0)
 
         res = dict()
         res['x'] = outcome
@@ -911,6 +1072,11 @@ class VisionTransformer(nn.Module):
         if quan:
             res = self.forward_train_quan(x)
             return res
+        if self.method_variant == 'paper_qkd' and not test:
+            return self.forward_train_paper_qkd(x)
+        if self.method_variant == 'paper_qkd' and test:
+            res = self.forward_test_with_paper_qkd(x)
+            return self.forward_head(res)
         if not test:
             res = self.forward_train(x)
             res = self.forward_head(res)
@@ -921,12 +1087,15 @@ class VisionTransformer(nn.Module):
             return res
 
 def vit_base_patch16_224_quan_adapter(pretrained=False, **kwargs):
-    
+    checkpoint_path = _resolve_checkpoint(kwargs.pop(
+        'checkpoint_path',
+        '/pretrains/B_16-i21k-300ep-lr_0.001-aug_medium1-wd_0.1-do_0.0-sd_0.0--imagenet2012-steps_20k-lr_0.01-res_224.npz',
+    ))
     model = VisionTransformer(patch_size=16, embed_dim=768, depth=12, num_heads=12, mlp_ratio=4, qkv_bias=True,
         norm_layer=partial(nn.LayerNorm, eps=1e-6), **kwargs)
 
     # checkpoint_model = torch.load('./pretrained_models/B_16-i21k-300ep-lr_0.001-aug_medium1-wd_0.1-do_0.0-sd_0.0.npz')
-    checkpoint_model=_load_pretrained_vit("vit_base_patch16_224", 'B_16-i21k-300ep-lr_0.001-aug_medium1-wd_0.1-do_0.0-sd_0.0--imagenet2012-steps_20k-lr_0.01-res_224.npz')
+    checkpoint_model=timm.create_model("vit_base_patch16_224", pretrained=False, num_classes=0, checkpoint_path=checkpoint_path)
     state_dict = checkpoint_model.state_dict()
     # modify the checkpoint state dict to match the model
     # first, split qkv weight into q, k, v
@@ -965,12 +1134,15 @@ def vit_base_patch16_224_quan_adapter(pretrained=False, **kwargs):
     return model
 
 def vit_base_patch16_224_in21k_quan_adapter(pretrained=False, **kwargs):
-    
+    checkpoint_path = _resolve_checkpoint(kwargs.pop(
+        'checkpoint_path',
+        '/pretrains/B_16-i21k-300ep-lr_0.001-aug_medium1-wd_0.1-do_0.0-sd_0.0.npz',
+    ))
     model = VisionTransformer(patch_size=16, embed_dim=768, depth=12, num_heads=12, mlp_ratio=4, qkv_bias=True,
         norm_layer=partial(nn.LayerNorm, eps=1e-6), **kwargs)
 
     # checkpoint_model = torch.load('./pretrained_models/B_16-i21k-300ep-lr_0.001-aug_medium1-wd_0.1-do_0.0-sd_0.0.npz')
-    checkpoint_model=_load_pretrained_vit("vit_base_patch16_224_in21k", 'B_16-i21k-300ep-lr_0.001-aug_medium1-wd_0.1-do_0.0-sd_0.0.npz')
+    checkpoint_model=timm.create_model("vit_base_patch16_224_in21k", pretrained=False, num_classes=0, checkpoint_path=checkpoint_path)
     state_dict = checkpoint_model.state_dict()
     # modify the checkpoint state dict to match the model
     # first, split qkv weight into q, k, v
