@@ -1134,10 +1134,12 @@ def vit_base_patch16_224_quan_adapter(pretrained=False, **kwargs):
     return model
 
 def vit_base_patch16_224_in21k_quan_adapter(pretrained=False, **kwargs):
-    checkpoint_path = _resolve_checkpoint(kwargs.pop(
-        'checkpoint_path',
-        None,
-    )) if pretrained else None
+    requested_checkpoint = kwargs.pop('checkpoint_path', None)
+    checkpoint_path = (
+        _resolve_checkpoint(requested_checkpoint)
+        if pretrained and requested_checkpoint
+        else None
+    )
     model = VisionTransformer(patch_size=16, embed_dim=768, depth=12, num_heads=12, mlp_ratio=4, qkv_bias=True,
         norm_layer=partial(nn.LayerNorm, eps=1e-6), **kwargs)
 
