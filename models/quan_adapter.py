@@ -17,7 +17,7 @@ num_workers = 8
 class Learner(BaseLearner):
     def __init__(self, args):
         super().__init__(args)
-        self._network = QuanAdapterNet(args, True)
+        self._network = QuanAdapterNet(args, args.get("pretrained", True))
 
         self.args = args
         self.batch_size = args["batch_size"]

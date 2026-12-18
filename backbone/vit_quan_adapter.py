@@ -1136,14 +1136,17 @@ def vit_base_patch16_224_quan_adapter(pretrained=False, **kwargs):
 def vit_base_patch16_224_in21k_quan_adapter(pretrained=False, **kwargs):
     checkpoint_path = _resolve_checkpoint(kwargs.pop(
         'checkpoint_path',
-        '/pretrains/B_16-i21k-300ep-lr_0.001-aug_medium1-wd_0.1-do_0.0-sd_0.0.npz',
-    ))
+        None,
+    )) if pretrained else None
     model = VisionTransformer(patch_size=16, embed_dim=768, depth=12, num_heads=12, mlp_ratio=4, qkv_bias=True,
         norm_layer=partial(nn.LayerNorm, eps=1e-6), **kwargs)
 
     # checkpoint_model = torch.load('./pretrained_models/B_16-i21k-300ep-lr_0.001-aug_medium1-wd_0.1-do_0.0-sd_0.0.npz')
-    checkpoint_model=timm.create_model("vit_base_patch16_224_in21k", pretrained=False, num_classes=0, checkpoint_path=checkpoint_path)
-    state_dict = checkpoint_model.state_dict()
+    if checkpoint_path is None:
+        state_dict = {}
+    else:
+        checkpoint_model=timm.create_model("vit_base_patch16_224_in21k", pretrained=False, num_classes=0, checkpoint_path=checkpoint_path)
+        state_dict = checkpoint_model.state_dict()
     # modify the checkpoint state dict to match the model
     # first, split qkv weight into q, k, v
     for key in list(state_dict.keys()):

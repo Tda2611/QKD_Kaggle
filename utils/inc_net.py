@@ -40,7 +40,7 @@ def get_backbone(args, pretrained=False):
                 inference_routing=args.get("inference_routing", "weighted_fusion"),
                 pretrained_checkpoint=args.get(
                     "pretrained_checkpoint", checkpoint_path_in21k
-                ),
+                ) if pretrained else None,
                 _device = args["device"][0]
             )
             if name == "vit_base_patch16_224_quan_adapter":
