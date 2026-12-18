@@ -53,7 +53,7 @@ def get_backbone(args, pretrained=False):
                 model.out_dim=768
             elif name == "vit_base_patch16_224_in21k_quan_adapter":
                 model = vit_quan_adapter.vit_base_patch16_224_in21k_quan_adapter(num_classes=args["nb_classes"],
-                    global_pool=False, drop_path_rate=0.0, tuning_config=tuning_config,
+                    pretrained=pretrained, global_pool=False, drop_path_rate=0.0, tuning_config=tuning_config,
                     checkpoint_path=tuning_config.pretrained_checkpoint)
                 model.out_dim=768
             else:

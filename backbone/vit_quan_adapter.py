@@ -1158,7 +1158,15 @@ def vit_base_patch16_224_in21k_quan_adapter(pretrained=False, **kwargs):
         norm_layer=partial(nn.LayerNorm, eps=1e-6), **kwargs)
 
     # checkpoint_model = torch.load('./pretrained_models/B_16-i21k-300ep-lr_0.001-aug_medium1-wd_0.1-do_0.0-sd_0.0.npz')
+    if pretrained and not checkpoint_path:
+        raise ValueError('pretrained=True requires a checkpoint path')
     state_dict = _load_checkpoint_state(checkpoint_path)
+    if pretrained:
+        required = ('patch_embed.proj.weight', 'blocks.0.attn.qkv.weight', 'blocks.11.attn.qkv.weight')
+        absent = [key for key in required if key not in state_dict]
+        if absent:
+            raise ValueError(f'Checkpoint does not use expected timm ViT keys; missing {absent}. Check checkpoint compatibility.')
+        state_dict = {key: value for key, value in state_dict.items() if not key.startswith('head.')}
     # modify the checkpoint state dict to match the model
     # first, split qkv weight into q, k, v
     for key in list(state_dict.keys()):
