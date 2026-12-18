@@ -3,6 +3,7 @@ import logging
 import torch
 from torch import nn
 import timm
+import os
 
 checkpoint_path_in1k = "/pretrains/B_16-i21k-300ep-lr_0.001-aug_medium1-wd_0.1-do_0.0-sd_0.0--imagenet2012-steps_20k-lr_0.01-res_224.npz"
 checkpoint_path_in21k = "/pretrains/B_16-i21k-300ep-lr_0.001-aug_medium1-wd_0.1-do_0.0-sd_0.0.npz"
@@ -38,8 +39,10 @@ def get_backbone(args, pretrained=False):
                 routing_controller=args.get("routing_controller", "quantum"),
                 training_routing=args.get("training_routing", "historical_only"),
                 inference_routing=args.get("inference_routing", "weighted_fusion"),
-                pretrained_checkpoint=args.get(
-                    "pretrained_checkpoint", checkpoint_path_in21k
+                pretrained_checkpoint=(
+                    args.get("pretrained_checkpoint")
+                    or os.environ.get("QKD_WEIGHTS")
+                    or checkpoint_path_in21k
                 ) if pretrained else None,
                 _device = args["device"][0]
             )

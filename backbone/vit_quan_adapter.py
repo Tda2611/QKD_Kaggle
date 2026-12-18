@@ -29,6 +29,20 @@ def _resolve_checkpoint(path):
     )
     return cached if os.path.isfile(cached) else expanded
 
+
+def _load_checkpoint_state(path):
+    """Load timm .npz or Kaggle/HuggingFace .safetensors checkpoints."""
+    if path is None:
+        return {}
+    if path.endswith(".safetensors"):
+        from safetensors.torch import load_file
+        return load_file(path, device="cpu")
+    checkpoint_model = timm.create_model(
+        "vit_base_patch16_224_in21k", pretrained=False,
+        num_classes=0, checkpoint_path=path
+    )
+    return checkpoint_model.state_dict()
+
 # ============ Quantum Circuit Components ============
 
 class QuantumGate(nn.Module):
@@ -1144,11 +1158,7 @@ def vit_base_patch16_224_in21k_quan_adapter(pretrained=False, **kwargs):
         norm_layer=partial(nn.LayerNorm, eps=1e-6), **kwargs)
 
     # checkpoint_model = torch.load('./pretrained_models/B_16-i21k-300ep-lr_0.001-aug_medium1-wd_0.1-do_0.0-sd_0.0.npz')
-    if checkpoint_path is None:
-        state_dict = {}
-    else:
-        checkpoint_model=timm.create_model("vit_base_patch16_224_in21k", pretrained=False, num_classes=0, checkpoint_path=checkpoint_path)
-        state_dict = checkpoint_model.state_dict()
+    state_dict = _load_checkpoint_state(checkpoint_path)
     # modify the checkpoint state dict to match the model
     # first, split qkv weight into q, k, v
     for key in list(state_dict.keys()):

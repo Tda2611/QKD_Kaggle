@@ -60,13 +60,14 @@ def _train(args):
     )
     
     args["nb_classes"] = data_manager.nb_classes # update args
-    args["nb_tasks"] = data_manager.nb_tasks
+    max_tasks = args.get("max_tasks_to_run")
+    args["nb_tasks"] = min(data_manager.nb_tasks, max_tasks) if max_tasks else data_manager.nb_tasks
     model = factory.get_model(args["model_name"], args)
 
     cnn_curve, nme_curve = {"top1": [], "top5": []}, {"top1": [], "top5": []}
     cnn_matrix, nme_matrix = [], []
 
-    for task in range(data_manager.nb_tasks):
+    for task in range(args["nb_tasks"]):
         logging.info("All params: {}".format(count_parameters(model._network)))
         logging.info(
             "Trainable params: {}".format(count_parameters(model._network, True))
