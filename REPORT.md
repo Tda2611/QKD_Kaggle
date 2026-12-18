@@ -169,6 +169,34 @@ So với `paper_v1`:
 
 File kết quả: `results/paper_v2_lr005.json`.
 
+### 3.5. QKD hybrid routing v2
+
+Lần chạy này dùng model `qkd` với:
+
+- `init_lr = 0.05`.
+- `routing_mode = hybrid`.
+- `infer_mode = fuse`.
+- SVD quantum task-state fidelity kết hợp anchor fidelity.
+- Đã hoàn thành đủ 10 task CUB.
+
+Kết quả:
+
+- Average Accuracy: `93.063%`.
+- Forgetting: `4.3344`.
+- Routing task 0: `100.00%`.
+- Routing task 9: `9.20%`.
+
+Routing theo task:
+
+```text
+[100.00, 46.77, 32.86, 25.04, 18.96,
+ 16.39, 13.55, 13.02, 10.84, 9.20]
+```
+
+Kết luận: hybrid routing chưa giải quyết được hiện tượng routing collapse. Accuracy vẫn cao hơn `paper_v2_lr005`, nhưng forgetting cao hơn và routing cuối gần mức đoán ngẫu nhiên. Bản này được lưu để phân tích, chưa phải kết quả cải tiến chính thức.
+
+File kết quả: `results/qkd_hybrid_lr005_routing_failed_v2.json`.
+
 ## 4. Kết quả kiểm thử code
 
 ### 4.1. Compile và unit test
