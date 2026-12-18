@@ -62,7 +62,9 @@ def evaluate(backbone, loader, stats, device, num_classes, init_cls, increment, 
     names = ('uniform', 'quantum', 'mahalanobis')
     results = {name: {'correct': 0, 'routing_correct': 0, 'count': 0,
                       'confusion': np.zeros((len(stats), len(stats)), dtype=np.int64),
-                      'alpha_sum': np.zeros(len(stats))} for name in names}
+                      'alpha_sum': np.zeros(len(stats)), 'entropy_sum': 0.0,
+                      'max_alpha_sum': 0.0, 'hard_correct': 0,
+                      'hard_changed': 0, 'fusion_changed': 0} for name in names}
     for _, images, labels in loader:
         images, labels = images.to(device), labels.to(device)
         embedded = backbone._embed_input(images)
@@ -73,19 +75,34 @@ def evaluate(backbone, loader, stats, device, num_classes, init_cls, increment, 
         weights = {'uniform': torch.full_like(quantum, 1 / len(stats)), 'quantum': quantum,
                    'mahalanobis': route_weights(raw, means, variances, ridge, temperature)}
         task_ids = torch.where(labels < init_cls, 0, 1 + (labels - init_cls) // increment)
+        uniform_prediction = backbone.head(weighted_adapter_fusion(adapter_features, weights['uniform']))[:, :num_classes].argmax(-1)
         for name, alpha in weights.items():
             logits = backbone.head(weighted_adapter_fusion(adapter_features, alpha))[:, :num_classes]
             predicted_task = alpha.argmax(-1)
             record = results[name]
-            record['correct'] += (logits.argmax(-1) == labels).sum().item()
+            prediction = logits.argmax(-1)
+            record['correct'] += (prediction == labels).sum().item()
+            record['fusion_changed'] += (prediction != uniform_prediction).sum().item()
+            record['entropy_sum'] += (-(alpha * alpha.clamp_min(1e-12).log()).sum(-1)).sum().item()
+            record['max_alpha_sum'] += alpha.max(-1).values.sum().item()
+            if name != 'uniform':
+                chosen = adapter_features[torch.arange(labels.shape[0], device=device), predicted_task]
+                hard_prediction = backbone.head(chosen)[:, :num_classes].argmax(-1)
+                record['hard_correct'] += (hard_prediction == labels).sum().item()
+                record['hard_changed'] += (hard_prediction != prediction).sum().item()
             record['routing_correct'] += (predicted_task == task_ids).sum().item()
             record['count'] += labels.numel()
             record['alpha_sum'] += alpha.sum(0).cpu().numpy()
             np.add.at(record['confusion'], (task_ids.cpu().numpy(), predicted_task.cpu().numpy()), 1)
     return {name: {'top1': 100 * r['correct'] / r['count'],
-                   'routing_accuracy': 100 * r['routing_correct'] / r['count'],
-                   'confusion': r['confusion'].tolist(),
-                   'mean_alpha': (r['alpha_sum'] / r['count']).tolist(), 'count': r['count']}
+                   'routing_accuracy': 100 * r['routing_correct'] / r['count'] if name != 'uniform' else None,
+                   'confusion': r['confusion'].tolist() if name != 'uniform' else None,
+                   'mean_alpha': (r['alpha_sum'] / r['count']).tolist(), 'count': r['count'],
+                   'mean_entropy_nats': r['entropy_sum'] / r['count'],
+                   'mean_max_alpha': r['max_alpha_sum'] / r['count'],
+                   'fusion_prediction_changed_vs_uniform_pct': 100 * r['fusion_changed'] / r['count'],
+                   'argmax_top1': 100 * r['hard_correct'] / r['count'] if name != 'uniform' else None,
+                   'argmax_prediction_changed_vs_fusion_pct': 100 * r['hard_changed'] / r['count'] if name != 'uniform' else None}
             for name, r in results.items()}
 
 
