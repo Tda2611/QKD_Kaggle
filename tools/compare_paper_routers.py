@@ -16,6 +16,19 @@ from trainer import _set_device, _set_random
 from utils.data_manager import DataManager
 
 
+def json_safe(value):
+    """Convert runtime values such as torch.device into JSON values."""
+    if isinstance(value, torch.device):
+        return str(value)
+    if isinstance(value, dict):
+        return {key: json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe(item) for item in value]
+    if isinstance(value, (np.integer, np.floating)):
+        return value.item()
+    return value
+
+
 @torch.no_grad()
 def fit_statistics(backbone, loader, device):
     total = None
@@ -116,7 +129,7 @@ def main():
         output = Path(options.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         with output.open('w', encoding='utf-8') as file:
-            json.dump({'config': args, 'checkpoint': os.environ.get('QKD_WEIGHTS'),
+            json.dump({'config': json_safe(args), 'checkpoint': os.environ.get('QKD_WEIGHTS'),
                        'ridge': options.ridge, 'temperature': options.temperature,
                        'training_router': 'quantum', 'stages': stages}, file, indent=2)
 
