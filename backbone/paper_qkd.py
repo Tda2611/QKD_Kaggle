@@ -276,3 +276,20 @@ def weighted_adapter_fusion(
     if alpha.shape != adapter_features.shape[:2]:
         raise ValueError("alpha must match adapter batch and task dimensions")
     return torch.sum(adapter_features * alpha.unsqueeze(-1), dim=1)
+
+
+def utility_routing_loss(alpha, adapter_logits, targets, temperature=1.0):
+    """Distill detached per-adapter classification utility into routing weights."""
+    if temperature <= 0:
+        raise ValueError('utility temperature must be positive')
+    if adapter_logits.ndim != 3 or alpha.shape != adapter_logits.shape[:2]:
+        raise ValueError('adapter logits and routing weights must agree on batch and tasks')
+    if targets.shape != (alpha.shape[0],):
+        raise ValueError('targets must have shape [batch]')
+    with torch.no_grad():
+        costs = -F.log_softmax(adapter_logits.detach(), dim=-1).gather(
+            2, targets.long()[:, None, None].expand(-1, alpha.shape[1], 1)
+        ).squeeze(-1)
+        utility = torch.softmax(-costs / temperature, dim=-1)
+    loss = F.kl_div(alpha.clamp_min(1e-8).log(), utility, reduction='batchmean')
+    return loss, utility

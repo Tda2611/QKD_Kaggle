@@ -38,6 +38,7 @@ def get_backbone(args, pretrained=False):
                 qgtm_temperature=args.get("qgtm_temperature", 1.0),
                 routing_controller=args.get("routing_controller", "quantum"),
                 training_routing=args.get("training_routing", "historical_only"),
+                utility_enabled=args.get("lambda_utility", 0.0) > 0,
                 inference_routing=args.get("inference_routing", "weighted_fusion"),
                 pretrained_checkpoint=(
                     args.get("pretrained_checkpoint")

@@ -932,6 +932,10 @@ class VisionTransformer(nn.Module):
             result['teacher_logits'] = torch.stack(
                 [self.head(features) for features in old_features], dim=1
             )
+            if self.tuning_config.get('utility_enabled', False):
+                result['utility_logits'] = torch.cat(
+                    (result['teacher_logits'], self.head(student_features.detach()).unsqueeze(1)), dim=1
+                )
         return result
 
     def forward_test_with_paper_qkd(self, x):

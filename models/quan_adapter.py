@@ -10,7 +10,7 @@ from utils.inc_net import QuanAdapterNet
 from models.base import BaseLearner
 from utils.toolkit import tensor2numpy
 from torch.distributions.multivariate_normal import MultivariateNormal
-from backbone.paper_qkd import TaskInteractionDistillation, sparsity_regularization
+from backbone.paper_qkd import TaskInteractionDistillation, sparsity_regularization, utility_routing_loss
 import time
 num_workers = 8
 
@@ -32,6 +32,12 @@ class Learner(BaseLearner):
         self.paper_qkd = self.method_variant == "paper_qkd"
         self.lambda_kd = args.get("lambda_kd", 1.0)
         self.lambda_sparse = args.get("lambda_sparse", 0.05)
+        self.lambda_utility = args.get("lambda_utility", 0.0)
+        self.utility_temperature = args.get("utility_temperature", 1.0)
+        if self.lambda_utility < 0 or self.utility_temperature <= 0:
+            raise ValueError('lambda_utility must be nonnegative and utility_temperature positive')
+        if self.lambda_utility and (not self.paper_qkd or args.get('training_routing') != 'include_current_fused' or args.get('routing_controller') != 'quantum'):
+            raise ValueError('utility loss requires paper_qkd, include_current_fused and quantum router')
         self.sparsity_mode = args.get("sparsity_mode", "paper_exact")
         self.classifier_alignment = args.get("classifier_alignment", True)
         self.task_interaction_kd = TaskInteractionDistillation(
@@ -476,6 +482,9 @@ class Learner(BaseLearner):
             ce_losses = 0.0
             kd_losses = 0.0
             sparse_losses = 0.0
+            utility_losses = 0.0
+            utility_sum = None
+            utility_count = 0
             alpha_sum = None
             alpha_count = 0
             qgtm_grad_norm_sum = 0.0
@@ -510,6 +519,7 @@ class Learner(BaseLearner):
                 loss_ce = F.cross_entropy(logits, targets.long())
                 loss_kd = raw_logits.new_zeros(())
                 loss_sparse = raw_logits.new_zeros(())
+                loss_utility = raw_logits.new_zeros(())
                 if self.paper_qkd and 'teacher_logits' in outputs:
                     # Distill only previously learned classes.  Including the
                     # current classes makes frozen teachers supervise logits for
@@ -524,6 +534,14 @@ class Learner(BaseLearner):
                         teacher_alpha,
                     )
                     alpha = outputs['task_alpha']
+                    if self.lambda_utility:
+                        loss_utility, utility = utility_routing_loss(
+                            alpha, outputs['utility_logits'][:, :, :self._total_classes],
+                            targets, self.utility_temperature
+                        )
+                        batch_utility = utility.sum(dim=0)
+                        utility_sum = batch_utility if utility_sum is None else utility_sum + batch_utility
+                        utility_count += utility.shape[0]
                     loss_sparse = sparsity_regularization(
                         alpha, self.sparsity_mode
                     )
@@ -538,6 +556,7 @@ class Learner(BaseLearner):
                     loss_ce
                     + self.lambda_kd * loss_kd
                     + self.lambda_sparse * loss_sparse
+                    + self.lambda_utility * loss_utility
                 )
                 torch.cuda.synchronize(self._device)
                 t3 = time.time()
@@ -572,6 +591,7 @@ class Learner(BaseLearner):
                 ce_losses += loss_ce.item()
                 kd_losses += loss_kd.item()
                 sparse_losses += loss_sparse.item()
+                utility_losses += loss_utility.item()
 
                 _, preds = torch.max(logits, dim=1)
                 correct += preds.eq(targets.expand_as(preds)).cpu().sum()
@@ -614,6 +634,11 @@ class Learner(BaseLearner):
                     info += " [Alpha_mean {}, QGTM_grad {:.3e}]".format(
                         [round(value, 4) for value in alpha_mean],
                         mean_grad_norm,
+                    )
+                if self.lambda_utility:
+                    info += " [Utility {:.6f}, target_mean {}]".format(
+                        utility_losses / len(train_loader),
+                        [round(v, 4) for v in (utility_sum / utility_count).cpu().tolist()] if utility_count else [],
                     )
 
             prog_bar.set_description(info)

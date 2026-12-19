@@ -9,6 +9,7 @@ from backbone.paper_qkd import (
     TaskRepresentationBank,
     sparsity_regularization,
     weighted_adapter_fusion,
+    utility_routing_loss,
 )
 from backbone.vit_quan_adapter import ParameterizedQuantumGate
 
@@ -21,6 +22,15 @@ class TinyAdapter(nn.Module):
 
 
 class PaperQKDTests(unittest.TestCase):
+    def test_utility_target_and_gradient(self):
+        logits = torch.tensor([[[4., 0.], [0., 4.]]], requires_grad=True)
+        scores = torch.tensor([[0., 0.]], requires_grad=True)
+        loss, target = utility_routing_loss(scores.softmax(-1), logits, torch.tensor([0]))
+        self.assertGreater(target[0, 0].item(), target[0, 1].item())
+        loss.backward()
+        self.assertLess(scores.grad[0, 0].item(), 0)
+        self.assertIsNone(logits.grad)
+
     def test_legacy_quantum_gate_keeps_theta_gradient(self):
         gate = ParameterizedQuantumGate(2, 0, "RY")
         state = torch.randn(3, 4, dtype=torch.complex64, requires_grad=True)
