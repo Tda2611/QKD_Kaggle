@@ -1,0 +1,21 @@
+{
+  "config": {
+    "method": "QKD+QuanTA",
+    "adapter": "quanta",
+    "routing_controller": "quantum",
+    "classifier_alignment": false,
+    "seed": 1993,
+    "tasks": 3,
+    "epochs_per_task": 20,
+    "init_cls": 20,
+    "increment": 20
+  },
+  "accuracy_curve": [97.30, 90.49, 85.47],
+  "average_accuracy": 91.08666666666666,
+  "forgetting": 5.259999999999998,
+  "final_accuracy": 85.47,
+  "routing_accuracy": 34.33,
+  "mean_alpha": [0.33322436, 0.33332519, 0.33345021],
+  "status": "completed",
+  "comparison": "Git-style QuanTA reproduction without classifier alignment"
+}
