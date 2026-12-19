@@ -10,7 +10,7 @@ from utils.inc_net import QuanAdapterNet
 from models.base import BaseLearner
 from utils.toolkit import tensor2numpy
 from torch.distributions.multivariate_normal import MultivariateNormal
-from backbone.paper_qkd import TaskInteractionDistillation, sparsity_regularization, utility_routing_loss
+from backbone.paper_qkd import TaskInteractionDistillation, sparsity_regularization, utility_routing_loss, utility_sample_diagnostics
 import time
 num_workers = 8
 
@@ -485,6 +485,10 @@ class Learner(BaseLearner):
             utility_losses = 0.0
             utility_sum = None
             utility_count = 0
+            utility_max_sum = utility_entropy_sum = utility_gap_sum = 0.0
+            utility_selection_counts = None
+            utility_grad_norm_sum = 0.0
+            utility_grad_steps = 0
             alpha_sum = None
             alpha_count = 0
             qgtm_grad_norm_sum = 0.0
@@ -542,6 +546,13 @@ class Learner(BaseLearner):
                         batch_utility = utility.sum(dim=0)
                         utility_sum = batch_utility if utility_sum is None else utility_sum + batch_utility
                         utility_count += utility.shape[0]
+                        if getattr(self, 'epoch_diagnostics_callback', None) is not None:
+                            diag = utility_sample_diagnostics(utility, outputs['utility_logits'][:, :, :self._total_classes], targets)
+                            utility_max_sum += diag['target_max_sum']
+                            utility_entropy_sum += diag['target_entropy_sum']
+                            utility_gap_sum += diag['ce_gap_sum']
+                            counts = np.asarray(diag['target_selection_counts'], dtype=np.int64)
+                            utility_selection_counts = counts if utility_selection_counts is None else utility_selection_counts + counts
                     loss_sparse = sparsity_regularization(
                         alpha, self.sparsity_mode
                     )
@@ -565,6 +576,11 @@ class Learner(BaseLearner):
                 # Backward
                 t4 = time.time()
                 optimizer.zero_grad()
+                if self.lambda_utility and utility_count and getattr(self, 'epoch_diagnostics_callback', None) is not None:
+                    params = [p for p in self._network.backbone.qgtm.parameters() if p.requires_grad]
+                    grads = torch.autograd.grad(self.lambda_utility * loss_utility, params, retain_graph=True, allow_unused=True)
+                    utility_grad_norm_sum += sum(g.detach().norm().item() ** 2 for g in grads if g is not None) ** 0.5
+                    utility_grad_steps += 1
                 loss.backward()
                 if self.paper_qkd and hasattr(self._network.backbone, 'qgtm'):
                     squared_norm = 0.0
@@ -622,6 +638,12 @@ class Learner(BaseLearner):
                     'sparsity_loss': float(sparse_losses / len(train_loader)),
                     'utility_loss': float(utility_losses / len(train_loader)) if utility_count else None,
                     'utility_target_mean': (utility_sum / utility_count).cpu().tolist() if utility_count else None,
+                    'utility_target_max_mean': utility_max_sum / utility_count if utility_count else None,
+                    'utility_target_entropy_mean_nats': utility_entropy_sum / utility_count if utility_count else None,
+                    'utility_target_selection_counts': utility_selection_counts.tolist() if utility_selection_counts is not None else None,
+                    'utility_best_second_ce_gap_mean': utility_gap_sum / utility_count if utility_count else None,
+                    'utility_weighted_qgtm_grad_norm_mean': utility_grad_norm_sum / utility_grad_steps if utility_grad_steps else None,
+                    'utility_grad_steps': utility_grad_steps,
                     'alpha_mean': (alpha_sum / alpha_count).cpu().tolist() if alpha_count else None,
                     'qgtm_grad_norm_mean': qgtm_grad_norm_sum / qgtm_grad_steps if qgtm_grad_steps else None,
                     'qgtm_grad_steps': qgtm_grad_steps,

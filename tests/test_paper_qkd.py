@@ -10,6 +10,7 @@ from backbone.paper_qkd import (
     sparsity_regularization,
     weighted_adapter_fusion,
     utility_routing_loss,
+    utility_sample_diagnostics,
 )
 from backbone.vit_quan_adapter import ParameterizedQuantumGate
 
@@ -22,6 +23,16 @@ class TinyAdapter(nn.Module):
 
 
 class PaperQKDTests(unittest.TestCase):
+    def test_utility_diagnostics_preserve_per_sample_preferences(self):
+        logits = torch.tensor([[[4., 0.], [0., 4.]], [[0., 4.], [4., 0.]]])
+        labels = torch.tensor([0, 0])
+        _, target = utility_routing_loss(torch.full((2, 2), 0.5), logits, labels)
+        stats = utility_sample_diagnostics(target, logits, labels)
+        self.assertTrue(torch.allclose(target.mean(0), torch.tensor([0.5, 0.5])))
+        self.assertGreater(stats['target_max_sum'] / 2, 0.9)
+        self.assertEqual(stats['target_selection_counts'], [1, 1])
+        self.assertGreater(stats['ce_gap_sum'] / 2, 3.9)
+
     def test_utility_target_and_gradient(self):
         logits = torch.tensor([[[4., 0.], [0., 4.]]], requires_grad=True)
         scores = torch.tensor([[0., 0.]], requires_grad=True)

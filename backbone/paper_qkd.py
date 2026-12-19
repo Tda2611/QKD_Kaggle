@@ -293,3 +293,18 @@ def utility_routing_loss(alpha, adapter_logits, targets, temperature=1.0):
         utility = torch.softmax(-costs / temperature, dim=-1)
     loss = F.kl_div(alpha.clamp_min(1e-8).log(), utility, reduction='batchmean')
     return loss, utility
+
+
+@torch.no_grad()
+def utility_sample_diagnostics(utility, adapter_logits, targets):
+    """Batch sums for sample-weighted utility diagnostics on training data."""
+    costs = -F.log_softmax(adapter_logits.detach(), dim=-1).gather(
+        2, targets.long()[:, None, None].expand(-1, utility.shape[1], 1)
+    ).squeeze(-1)
+    sorted_costs = costs.sort(dim=-1).values
+    return {
+        'target_max_sum': utility.max(dim=-1).values.sum().item(),
+        'target_entropy_sum': (-(utility * utility.clamp_min(1e-12).log()).sum(dim=-1)).sum().item(),
+        'target_selection_counts': torch.bincount(utility.argmax(dim=-1), minlength=utility.shape[1]).cpu().tolist(),
+        'ce_gap_sum': (sorted_costs[:, 1] - sorted_costs[:, 0]).sum().item() if utility.shape[1] >= 2 else 0.0,
+    }
