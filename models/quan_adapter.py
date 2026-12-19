@@ -42,8 +42,10 @@ class Learner(BaseLearner):
         self.classifier_alignment = args.get("classifier_alignment", True)
         self.lca_lambda = float(args.get("lca_lambda", 0.0))
         self.lca_noise_scale = float(args.get("lca_noise_scale", 0.05))
-        if self.lca_lambda < 0 or self.lca_noise_scale < 0:
-            raise ValueError("lca_lambda and lca_noise_scale must be nonnegative")
+        self.lambda_adapter_robust = float(args.get("lambda_adapter_robust", 0.0))
+        self.adapter_robust_noise = float(args.get("adapter_robust_noise", 0.01))
+        if min(self.lca_lambda, self.lca_noise_scale, self.lambda_adapter_robust, self.adapter_robust_noise) < 0:
+            raise ValueError("robustness parameters must be nonnegative")
         self.task_interaction_kd = TaskInteractionDistillation(
             temperature=args.get("kd_temperature", 1.0)
         )
@@ -528,6 +530,17 @@ class Learner(BaseLearner):
                 loss_kd = raw_logits.new_zeros(())
                 loss_sparse = raw_logits.new_zeros(())
                 loss_utility = raw_logits.new_zeros(())
+            loss_adapter_robust = raw_logits.new_zeros(())
+            if self.lambda_adapter_robust > 0:
+                perturbed_inputs = inputs + torch.randn_like(inputs) * self.adapter_robust_noise
+                perturbed_outputs = self._network(perturbed_inputs, test=False)
+                clean_features = outputs.get('student_features', outputs.get('features'))
+                perturbed_features = perturbed_outputs.get('student_features', perturbed_outputs.get('features'))
+                if clean_features is None or perturbed_features is None:
+                    raise KeyError('network outputs must expose student_features or features')
+                clean_norm = F.normalize(clean_features, dim=-1)
+                perturbed_norm = F.normalize(perturbed_features, dim=-1)
+                loss_adapter_robust = F.mse_loss(perturbed_norm, clean_norm.detach())
                 if self.paper_qkd and 'teacher_logits' in outputs:
                     # Distill only previously learned classes.  Including the
                     # current classes makes frozen teachers supervise logits for
@@ -572,6 +585,7 @@ class Learner(BaseLearner):
                     + self.lambda_kd * loss_kd
                     + self.lambda_sparse * loss_sparse
                     + self.lambda_utility * loss_utility
+                    + self.lambda_adapter_robust * loss_adapter_robust
                 )
                 torch.cuda.synchronize(self._device)
                 t3 = time.time()
