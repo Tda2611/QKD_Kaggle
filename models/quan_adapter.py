@@ -40,6 +40,10 @@ class Learner(BaseLearner):
             raise ValueError('utility loss requires paper_qkd, include_current_fused and quantum router')
         self.sparsity_mode = args.get("sparsity_mode", "paper_exact")
         self.classifier_alignment = args.get("classifier_alignment", True)
+        self.lca_lambda = float(args.get("lca_lambda", 0.0))
+        self.lca_noise_scale = float(args.get("lca_noise_scale", 0.05))
+        if self.lca_lambda < 0 or self.lca_noise_scale < 0:
+            raise ValueError("lca_lambda and lca_noise_scale must be nonnegative")
         self.task_interaction_kd = TaskInteractionDistillation(
             temperature=args.get("kd_temperature", 1.0)
         )
@@ -1170,7 +1174,17 @@ class Learner(BaseLearner):
 
                 # KD Loss Computation
                 t4 = time.time()
-                loss = F.cross_entropy(logits, tgt)
+                ce_loss = F.cross_entropy(logits, tgt)
+                loss = ce_loss
+                if self.lca_lambda > 0:
+                    # Local Classifier Alignment: keep the classifier loss
+                    # stable around each Gaussian feature sample.
+                    local_scale = inp.detach().std(dim=0, unbiased=False).clamp_min(1e-6)
+                    perturbed = inp + torch.randn_like(inp) * (self.lca_noise_scale * local_scale)
+                    perturbed_logits = model(perturbed, fc_only=True)['logits'][:, :self._total_classes]
+                    perturbed_ce = F.cross_entropy(perturbed_logits, tgt)
+                    local_robustness = (perturbed_ce - ce_loss).abs()
+                    loss = ce_loss + self.lca_lambda * local_robustness
                 torch.cuda.synchronize(self._device)
                 t5 = time.time()
                 epoch_kd_times['kd_loss'] += (t5 - t4)
