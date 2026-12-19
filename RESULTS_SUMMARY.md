@@ -18,6 +18,8 @@ The 3-task runs use 20 initial classes and increments of 20 classes.
 | Q4 | QuanTA + functional signature | Uniform | Yes | 96.50% | 1.54% | completed; representation not exercised by uniform router |
 | Q2 | QuanTA | Uniform | No | pending | pending | next run |
 | Q3 | QuanTA | Quantum | No | pending | pending | next run |
+| Q5 | QuanTA | Uniform | No | 91.127% | 5.17% | completed; Git-style reproduction |
+| Q6 | QuanTA | Quantum | No | 91.087% | 5.26% | completed; Git-style reproduction |
 
 ## QuanTA reference repository results
 
