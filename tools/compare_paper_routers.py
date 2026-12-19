@@ -55,11 +55,12 @@ def route_weights(features, means, variances, ridge=0.01, temperature=1.0):
 
 
 @torch.no_grad()
-def evaluate(backbone, loader, stats, device, num_classes, init_cls, increment, ridge, temperature):
+def evaluate(backbone, loader, stats, device, num_classes, init_cls, increment, ridge, temperature, include_mahalanobis=True):
     backbone.eval()
-    means, variances = (torch.stack([item[i] for item in stats]) for i in (0, 1))
+    if include_mahalanobis:
+        means, variances = (torch.stack([item[i] for item in stats]) for i in (0, 1))
     representations = backbone.task_representation_bank.get(len(stats))
-    names = ('uniform', 'quantum', 'mahalanobis')
+    names = ('uniform', 'quantum', 'mahalanobis') if include_mahalanobis else ('uniform', 'quantum')
     results = {name: {'correct': 0, 'routing_correct': 0, 'count': 0,
                       'confusion': np.zeros((len(stats), len(stats)), dtype=np.int64),
                       'alpha_sum': np.zeros(len(stats)), 'entropy_sum': 0.0,
@@ -70,7 +71,8 @@ def evaluate(backbone, loader, stats, device, num_classes, init_cls, increment, 
     for _, images, labels in loader:
         images, labels = images.to(device), labels.to(device)
         embedded = backbone._embed_input(images)
-        raw = backbone._features_from_embedded(embedded)
+        if include_mahalanobis:
+            raw = backbone._features_from_embedded(embedded)
         adapter_features = torch.stack([backbone._features_from_embedded(embedded, adapter)
                                         for adapter in backbone.adapter_list], dim=1)
         # Diagnostic upper bound only: uses the test label to select an adapter.
@@ -87,8 +89,9 @@ def evaluate(backbone, loader, stats, device, num_classes, init_cls, increment, 
         oracle['count'] += labels.numel()
         np.add.at(oracle['selection_counts'], selected.cpu().numpy(), 1)
         _, quantum = backbone.qgtm(adapter_features[:, 0], representations)
-        weights = {'uniform': torch.full_like(quantum, 1 / len(stats)), 'quantum': quantum,
-                   'mahalanobis': route_weights(raw, means, variances, ridge, temperature)}
+        weights = {'uniform': torch.full_like(quantum, 1 / len(stats)), 'quantum': quantum}
+        if include_mahalanobis:
+            weights['mahalanobis'] = route_weights(raw, means, variances, ridge, temperature)
         task_ids = torch.where(labels < init_cls, 0, 1 + (labels - init_cls) // increment)
         uniform_prediction = backbone.head(weighted_adapter_fusion(adapter_features, weights['uniform']))[:, :num_classes].argmax(-1)
         for name, alpha in weights.items():
@@ -137,6 +140,7 @@ def main():
     parser.add_argument('--workers', type=int, default=4)
     parser.add_argument('--ridge', type=float, default=0.01)
     parser.add_argument('--temperature', type=float, default=1.0)
+    parser.add_argument('--no-mahalanobis', action='store_true', help='Skip Gaussian statistics and Mahalanobis evaluation')
     options = parser.parse_args()
     with open(options.config, encoding='utf-8') as file:
         args = json.load(file)
@@ -158,12 +162,15 @@ def main():
         model.incremental_train(manager)
         backbone = model._network.backbone
         backbone.eval()
-        indices = np.arange(model._known_classes, model._total_classes)
-        train = manager.get_dataset(indices, source='train', mode='test')
-        stats.append(fit_statistics(backbone, DataLoader(train, batch_size=args['batch_size'], num_workers=options.workers), model._device))
+        if options.no_mahalanobis:
+            stats.append(None)
+        else:
+            indices = np.arange(model._known_classes, model._total_classes)
+            train = manager.get_dataset(indices, source='train', mode='test')
+            stats.append(fit_statistics(backbone, DataLoader(train, batch_size=args['batch_size'], num_workers=options.workers), model._device))
         test = manager.get_dataset(np.arange(model._total_classes), source='test', mode='test')
         stage = evaluate(backbone, DataLoader(test, batch_size=args['batch_size'], num_workers=options.workers),
-                         stats, model._device, model._total_classes, args['init_cls'], args['increment'], options.ridge, options.temperature)
+                         stats, model._device, model._total_classes, args['init_cls'], args['increment'], options.ridge, options.temperature, include_mahalanobis=not options.no_mahalanobis)
         stages.append(stage)
         print('Task', task, json.dumps(stage, ensure_ascii=False), flush=True)
         model.after_task()
@@ -172,7 +179,7 @@ def main():
         with output.open('w', encoding='utf-8') as file:
             json.dump({'config': json_safe(args), 'checkpoint': os.environ.get('QKD_WEIGHTS'),
                        'ridge': options.ridge, 'temperature': options.temperature,
-                       'training_router': 'quantum', 'stages': stages}, file, indent=2)
+                       'training_router': 'quantum', 'mahalanobis_enabled': not options.no_mahalanobis, 'stages': stages}, file, indent=2)
 
 
 if __name__ == '__main__':
