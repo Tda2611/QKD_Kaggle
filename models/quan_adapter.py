@@ -12,7 +12,7 @@ from utils.toolkit import tensor2numpy
 from torch.distributions.multivariate_normal import MultivariateNormal
 from backbone.paper_qkd import TaskInteractionDistillation, sparsity_regularization, utility_routing_loss, utility_sample_diagnostics
 import time
-num_workers = 8
+num_workers = 4
 
 class Learner(BaseLearner):
     def __init__(self, args):
@@ -21,6 +21,9 @@ class Learner(BaseLearner):
 
         self.args = args
         self.batch_size = args["batch_size"]
+        # Kaggle T4 sessions commonly expose four safe worker processes.
+        # Keep this configurable to avoid silently creating an oversized loader.
+        self.num_workers = int(args.get("num_workers", num_workers))
         self.init_lr = args["init_lr"]
         self.weight_decay = args["weight_decay"] if args["weight_decay"] is not None else 0.0005
         self.min_lr = args["min_lr"]
@@ -101,9 +104,9 @@ class Learner(BaseLearner):
         # 准备数据
         self.train_dataset = data_manager.get_dataset(np.arange(self._known_classes, self._total_classes), source="train", mode="train")
         self.data_manager = data_manager
-        self.train_loader = DataLoader(self.train_dataset, batch_size=self.batch_size, shuffle=True, num_workers=num_workers)
+        self.train_loader = DataLoader(self.train_dataset, batch_size=self.batch_size, shuffle=True, num_workers=self.num_workers)
         test_dataset = data_manager.get_dataset(np.arange(0, self._total_classes), source="test", mode="test" )
-        self.test_loader = DataLoader(test_dataset, batch_size=self.batch_size, shuffle=False, num_workers=num_workers)
+        self.test_loader = DataLoader(test_dataset, batch_size=self.batch_size, shuffle=False, num_workers=self.num_workers)
 
         if len(self._multiple_gpus) > 1:
             logging.info('Using Multiple GPUs')
@@ -530,29 +533,25 @@ class Learner(BaseLearner):
                 loss_kd = raw_logits.new_zeros(())
                 loss_sparse = raw_logits.new_zeros(())
                 loss_utility = raw_logits.new_zeros(())
-            loss_adapter_robust = raw_logits.new_zeros(())
-            if self.lambda_adapter_robust > 0:
-                perturbed_inputs = inputs + torch.randn_like(inputs) * self.adapter_robust_noise
-                perturbed_outputs = self._network(perturbed_inputs, test=False)
-                clean_features = outputs.get('student_features', outputs.get('features'))
-                perturbed_features = perturbed_outputs.get('student_features', perturbed_outputs.get('features'))
-                if clean_features is None or perturbed_features is None:
-                    raise KeyError('network outputs must expose student_features or features')
-                clean_norm = F.normalize(clean_features, dim=-1)
-                perturbed_norm = F.normalize(perturbed_features, dim=-1)
-                loss_adapter_robust = F.mse_loss(perturbed_norm, clean_norm.detach())
+                loss_adapter_robust = raw_logits.new_zeros(())
+                if self.lambda_adapter_robust > 0:
+                    perturbed_inputs = inputs + torch.randn_like(inputs) * self.adapter_robust_noise
+                    perturbed_outputs = self._network(perturbed_inputs, test=False)
+                    clean_features = outputs.get('student_features', outputs.get('features'))
+                    perturbed_features = perturbed_outputs.get('student_features', perturbed_outputs.get('features'))
+                    if clean_features is None or perturbed_features is None:
+                        raise KeyError('network outputs must expose student_features or features')
+                    clean_norm = F.normalize(clean_features, dim=-1)
+                    perturbed_norm = F.normalize(perturbed_features, dim=-1)
+                    loss_adapter_robust = F.mse_loss(perturbed_norm, clean_norm.detach())
                 if self.paper_qkd and 'teacher_logits' in outputs:
                     # Distill only previously learned classes.  Including the
                     # current classes makes frozen teachers supervise logits for
                     # classes they never learned and directly conflicts with CE.
-                    teacher_logits = outputs['teacher_logits'][
-                        :, :, :self._known_classes
-                    ]
+                    teacher_logits = outputs['teacher_logits'][:, :, :self._known_classes]
                     teacher_alpha = outputs['teacher_alpha']
                     loss_kd = self.task_interaction_kd(
-                        outputs['student_logits'][:, :self._known_classes],
-                        teacher_logits,
-                        teacher_alpha,
+                        outputs['student_logits'][:, :self._known_classes], teacher_logits, teacher_alpha
                     )
                     alpha = outputs['task_alpha']
                     if self.lambda_utility:
@@ -563,22 +562,9 @@ class Learner(BaseLearner):
                         batch_utility = utility.sum(dim=0)
                         utility_sum = batch_utility if utility_sum is None else utility_sum + batch_utility
                         utility_count += utility.shape[0]
-                        if getattr(self, 'epoch_diagnostics_callback', None) is not None:
-                            diag = utility_sample_diagnostics(utility, outputs['utility_logits'][:, :, :self._total_classes], targets)
-                            utility_max_sum += diag['target_max_sum']
-                            utility_entropy_sum += diag['target_entropy_sum']
-                            utility_gap_sum += diag['ce_gap_sum']
-                            counts = np.asarray(diag['target_selection_counts'], dtype=np.int64)
-                            utility_selection_counts = counts if utility_selection_counts is None else utility_selection_counts + counts
-                    loss_sparse = sparsity_regularization(
-                        alpha, self.sparsity_mode
-                    )
+                    loss_sparse = sparsity_regularization(alpha, self.sparsity_mode)
                     batch_alpha_sum = alpha.detach().sum(dim=0)
-                    alpha_sum = (
-                        batch_alpha_sum
-                        if alpha_sum is None
-                        else alpha_sum + batch_alpha_sum
-                    )
+                    alpha_sum = batch_alpha_sum if alpha_sum is None else alpha_sum + batch_alpha_sum
                     alpha_count += alpha.shape[0]
                 loss = (
                     loss_ce
@@ -631,6 +617,12 @@ class Learner(BaseLearner):
                 correct += preds.eq(targets.expand_as(preds)).cpu().sum()
                 total += len(targets)
                 samples_processed += inputs.size(0)
+
+            if total == 0:
+                raise RuntimeError(
+                    f"Empty training loader for task {self._cur_task}: "
+                    f"dataset_size={len(self.train_dataset)}, batches={len(train_loader)}"
+                )
 
             # 记录每个epoch的组件时间
             for key in component_times:
