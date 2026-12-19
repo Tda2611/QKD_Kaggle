@@ -613,6 +613,20 @@ class Learner(BaseLearner):
             epoch_times.append(epoch_time)
             epoch_throughputs.append(epoch_throughput)
 
+            if getattr(self, 'epoch_diagnostics_callback', None) is not None:
+                self.epoch_diagnostics_callback({
+                    'task': int(self._cur_task), 'epoch': int(epoch + 1),
+                    'samples': int(total), 'loss': float(losses / len(train_loader)),
+                    'ce_loss': float(ce_losses / len(train_loader)),
+                    'kd_loss': float(kd_losses / len(train_loader)),
+                    'sparsity_loss': float(sparse_losses / len(train_loader)),
+                    'utility_loss': float(utility_losses / len(train_loader)) if utility_count else None,
+                    'utility_target_mean': (utility_sum / utility_count).cpu().tolist() if utility_count else None,
+                    'alpha_mean': (alpha_sum / alpha_count).cpu().tolist() if alpha_count else None,
+                    'qgtm_grad_norm_mean': qgtm_grad_norm_sum / qgtm_grad_steps if qgtm_grad_steps else None,
+                    'qgtm_grad_steps': qgtm_grad_steps,
+                })
+
             info = "Task {}, Epoch {}/{} => Loss {:.3f}, Train_accy {:.2f}, Time {:.2f}s, Throughput {:.2f} imgs/s".format(
                     self._cur_task,
                     epoch + 1,

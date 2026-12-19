@@ -29,6 +29,12 @@ def json_safe(value):
     return value
 
 
+def append_diagnostic(path, record):
+    """Write one complete JSON line and close the file after each epoch."""
+    with Path(path).open('a', encoding='utf-8') as file:
+        file.write(json.dumps(record, allow_nan=False) + '\n')
+
+
 @torch.no_grad()
 def fit_statistics(backbone, loader, device):
     total = None
@@ -141,6 +147,7 @@ def main():
     parser.add_argument('--ridge', type=float, default=0.01)
     parser.add_argument('--temperature', type=float, default=1.0)
     parser.add_argument('--no-mahalanobis', action='store_true', help='Skip Gaussian statistics and Mahalanobis evaluation')
+    parser.add_argument('--diagnostics', default=None, help='Epoch JSONL output; defaults to OUTPUT.training.jsonl')
     options = parser.parse_args()
     with open(options.config, encoding='utf-8') as file:
         args = json.load(file)
@@ -155,6 +162,13 @@ def main():
     count = min(args.get('max_tasks_to_run', 3), manager.nb_tasks)
     args['nb_classes'], args['nb_tasks'] = manager.nb_classes, count
     model = Learner(args)
+    diagnostics_path = Path(options.diagnostics or (options.output + '.training.jsonl'))
+    diagnostics_path.parent.mkdir(parents=True, exist_ok=True)
+    # Avoid mixing results from separate runs or silently overwriting diagnostics.
+    with diagnostics_path.open('x', encoding='utf-8'):
+        pass
+    model.epoch_diagnostics_callback = lambda record: append_diagnostic(diagnostics_path, record)
+    print('Epoch diagnostics:', diagnostics_path, flush=True)
     import models.quan_adapter as learner_module
     learner_module.num_workers = options.workers
     stats, stages = [], []

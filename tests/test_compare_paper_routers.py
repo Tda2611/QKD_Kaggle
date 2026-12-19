@@ -1,10 +1,13 @@
 import unittest
+import json
+import tempfile
+from pathlib import Path
 
 import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from tools.compare_paper_routers import evaluate
+from tools.compare_paper_routers import append_diagnostic, evaluate
 
 
 class FakeBackbone(nn.Module):
@@ -33,6 +36,16 @@ class FakeBank:
 
 
 class RouterComparisonTests(unittest.TestCase):
+    def test_diagnostics_are_individual_json_lines(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'train.jsonl'
+            append_diagnostic(path, {'task': 0, 'utility_loss': None})
+            append_diagnostic(path, {'task': 1, 'utility_loss': 0.2, 'utility_target_mean': [0.4, 0.6]})
+            rows = [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines()]
+            self.assertEqual(len(rows), 2)
+            self.assertIsNone(rows[0]['utility_loss'])
+            self.assertEqual(rows[1]['utility_target_mean'], [0.4, 0.6])
+
     def test_hard_selection_and_uniform_ties(self):
         dataset = TensorDataset(torch.arange(2), torch.tensor([[0.0, 0.0], [2.0, 2.0]]), torch.tensor([0, 1]))
         stats = [(torch.zeros(2), torch.ones(2)), (torch.full((2,), 2.0), torch.ones(2))]
