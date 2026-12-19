@@ -15,6 +15,7 @@ The 3-task runs use 20 initial classes and increments of 20 classes.
 | A0 | Bottleneck | Uniform/quantum | Yes | 96.50%–96.77% stage values | 1.54% | completed |
 | Q0 | QuanTA | Uniform | Yes | 96.50% | 1.54% | completed |
 | Q1 | QuanTA | Quantum | Yes | 96.50% | 1.54% | completed |
+| Q4 | QuanTA + functional signature | Uniform | Yes | 96.50% | 1.54% | completed; representation not exercised by uniform router |
 | Q2 | QuanTA | Uniform | No | pending | pending | next run |
 | Q3 | QuanTA | Quantum | No | pending | pending | next run |
 
