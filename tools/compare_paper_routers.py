@@ -65,12 +65,27 @@ def evaluate(backbone, loader, stats, device, num_classes, init_cls, increment, 
                       'alpha_sum': np.zeros(len(stats)), 'entropy_sum': 0.0,
                       'max_alpha_sum': 0.0, 'hard_correct': 0,
                       'hard_changed': 0, 'fusion_changed': 0} for name in names}
+    oracle = {'ce_correct': 0, 'any_correct': 0, 'ce_sum': 0.0,
+              'selection_counts': np.zeros(len(stats), dtype=np.int64), 'count': 0}
     for _, images, labels in loader:
         images, labels = images.to(device), labels.to(device)
         embedded = backbone._embed_input(images)
         raw = backbone._features_from_embedded(embedded)
         adapter_features = torch.stack([backbone._features_from_embedded(embedded, adapter)
                                         for adapter in backbone.adapter_list], dim=1)
+        # Diagnostic upper bound only: uses the test label to select an adapter.
+        adapter_logits = backbone.head(adapter_features)[:, :, :num_classes]
+        log_probs = torch.log_softmax(adapter_logits, dim=-1)
+        per_adapter_ce = -log_probs.gather(
+            2, labels[:, None, None].expand(-1, len(stats), 1)
+        ).squeeze(-1)
+        selected = per_adapter_ce.argmin(dim=1)
+        predictions = adapter_logits.argmax(dim=-1)
+        oracle['ce_correct'] += (predictions.gather(1, selected[:, None]).squeeze(1) == labels).sum().item()
+        oracle['any_correct'] += (predictions == labels[:, None]).any(dim=1).sum().item()
+        oracle['ce_sum'] += per_adapter_ce.min(dim=1).values.sum().item()
+        oracle['count'] += labels.numel()
+        np.add.at(oracle['selection_counts'], selected.cpu().numpy(), 1)
         _, quantum = backbone.qgtm(adapter_features[:, 0], representations)
         weights = {'uniform': torch.full_like(quantum, 1 / len(stats)), 'quantum': quantum,
                    'mahalanobis': route_weights(raw, means, variances, ridge, temperature)}
@@ -94,7 +109,7 @@ def evaluate(backbone, loader, stats, device, num_classes, init_cls, increment, 
             record['count'] += labels.numel()
             record['alpha_sum'] += alpha.sum(0).cpu().numpy()
             np.add.at(record['confusion'], (task_ids.cpu().numpy(), predicted_task.cpu().numpy()), 1)
-    return {name: {'top1': 100 * r['correct'] / r['count'],
+    output = {name: {'top1': 100 * r['correct'] / r['count'],
                    'routing_accuracy': 100 * r['routing_correct'] / r['count'] if name != 'uniform' else None,
                    'confusion': r['confusion'].tolist() if name != 'uniform' else None,
                    'mean_alpha': (r['alpha_sum'] / r['count']).tolist(), 'count': r['count'],
@@ -104,6 +119,15 @@ def evaluate(backbone, loader, stats, device, num_classes, init_cls, increment, 
                    'argmax_top1': 100 * r['hard_correct'] / r['count'] if name != 'uniform' else None,
                    'argmax_prediction_changed_vs_fusion_pct': 100 * r['hard_changed'] / r['count'] if name != 'uniform' else None}
             for name, r in results.items()}
+    output['oracle_diagnostic'] = {
+        'uses_test_labels': True,
+        'min_ce_adapter_top1': 100 * oracle['ce_correct'] / oracle['count'],
+        'any_adapter_correct_top1': 100 * oracle['any_correct'] / oracle['count'],
+        'min_ce_mean': oracle['ce_sum'] / oracle['count'],
+        'selection_counts': oracle['selection_counts'].tolist(),
+        'count': oracle['count'],
+    }
+    return output
 
 
 def main():

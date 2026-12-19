@@ -43,6 +43,10 @@ class RouterComparisonTests(unittest.TestCase):
         self.assertEqual(result['quantum']['argmax_top1'], 50.0)
         self.assertEqual(result['mahalanobis']['argmax_top1'], 100.0)
         self.assertEqual(result['uniform']['top1'], 50.0)
+        self.assertEqual(result['oracle_diagnostic']['min_ce_adapter_top1'], 100.0)
+        self.assertEqual(result['oracle_diagnostic']['any_adapter_correct_top1'], 100.0)
+        self.assertEqual(result['oracle_diagnostic']['selection_counts'], [1, 1])
+        self.assertTrue(result['oracle_diagnostic']['uses_test_labels'])
 
 
 if __name__ == '__main__':
