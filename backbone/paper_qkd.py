@@ -27,7 +27,7 @@ class TaskRepresentationBank(nn.Module):
     singular values and aggregated into one normalized task vector.
     """
 
-    def __init__(self, feature_dim: int, svd_dim: int = 12):
+    def __init__(self, feature_dim: int, svd_dim: int = 12, representation_mode: str = "svd"):
         super().__init__()
         if feature_dim <= 0:
             raise ValueError("feature_dim must be positive")
@@ -35,6 +35,9 @@ class TaskRepresentationBank(nn.Module):
             raise ValueError("svd_dim must be positive")
         self.feature_dim = feature_dim
         self.svd_dim = svd_dim
+        if representation_mode not in {"svd", "functional"}:
+            raise ValueError("representation_mode must be 'svd' or 'functional'")
+        self.representation_mode = representation_mode
         self.register_buffer(
             "representations", torch.empty(0, feature_dim), persistent=True
         )
@@ -58,6 +61,14 @@ class TaskRepresentationBank(nn.Module):
         return torch.cat(columns, dim=1).float()
 
     def encode_adapters(self, adapters: Iterable[nn.Module]) -> torch.Tensor:
+        adapters = tuple(adapters)
+        if self.representation_mode == "functional" and all(
+            hasattr(adapter, "task_signature") for adapter in adapters
+        ):
+            signatures = torch.stack(
+                [adapter.task_signature(self.feature_dim) for adapter in adapters]
+            )
+            return _normalize(signatures.mean(dim=0, keepdim=True)).squeeze(0)
         matrix = self.adapter_parameter_matrix(adapters)
         if matrix.shape[0] != self.feature_dim:
             raise ValueError(

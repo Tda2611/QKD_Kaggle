@@ -687,6 +687,7 @@ class VisionTransformer(nn.Module):
             self.task_representation_bank = TaskRepresentationBank(
                 feature_dim=embed_dim,
                 svd_dim=tuning_config.get('svd_dim', 12),
+                representation_mode=tuning_config.get('task_representation_mode', 'svd'),
             )
             self.qgtm = QuantumGatedTaskModulation(
                 feature_dim=embed_dim,

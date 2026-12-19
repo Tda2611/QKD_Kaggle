@@ -23,6 +23,14 @@ class TinyAdapter(nn.Module):
 
 
 class PaperQKDTests(unittest.TestCase):
+    def test_functional_representation_mode_uses_adapter_signature(self):
+        class FunctionalAdapter(nn.Module):
+            def task_signature(self, feature_dim):
+                return torch.ones(feature_dim)
+
+        bank = TaskRepresentationBank(4, representation_mode="functional")
+        result = bank.encode_adapters([FunctionalAdapter(), FunctionalAdapter()])
+        self.assertTrue(torch.allclose(result, torch.full((4,), 0.5)))
     def test_utility_diagnostics_preserve_per_sample_preferences(self):
         logits = torch.tensor([[[4., 0.], [0., 4.]], [[0., 4.], [4., 0.]]])
         labels = torch.tensor([0, 0])
