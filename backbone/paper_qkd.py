@@ -180,13 +180,17 @@ class QuantumGatedTaskModulation(nn.Module):
         n_qubits: int = 3,
         n_layers: int = 3,
         temperature: float = 1.0,
+        score_scale: float = 1.0,
     ):
         super().__init__()
         if temperature <= 0:
             raise ValueError("temperature must be positive")
+        if score_scale <= 0:
+            raise ValueError("score_scale must be positive")
         self.feature_dim = feature_dim
         self.n_qubits = n_qubits
         self.temperature = temperature
+        self.score_scale = score_scale
         self.sample_projection = nn.Linear(feature_dim, n_qubits)
         self.task_projection = nn.Linear(feature_dim, n_qubits)
         self.circuit = DifferentiableQuantumCircuit(n_qubits, n_layers)
@@ -210,7 +214,7 @@ class QuantumGatedTaskModulation(nn.Module):
         task_states = _normalize(self.circuit.angle_encode(task_angles))
         overlaps = torch.matmul(sample_states.conj(), task_states.transpose(0, 1))
         scores = overlaps.abs().square().real
-        alpha = torch.softmax(scores / self.temperature, dim=-1)
+        alpha = torch.softmax(self.score_scale * scores / self.temperature, dim=-1)
         return scores, alpha
 
 

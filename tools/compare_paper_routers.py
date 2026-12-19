@@ -130,6 +130,10 @@ def evaluate(backbone, loader, stats, device, num_classes, init_cls, increment, 
             for name, r in results.items()}
     output['oracle_diagnostic'] = {
         'uses_test_labels': True,
+        # This is the utility-guided hard-selection diagnostic requested for
+        # the routing ablation. It must never be reported as deployable
+        # accuracy because the utility target uses the ground-truth label.
+        'utility_oracle_top1': 100 * oracle['ce_correct'] / oracle['count'],
         'min_ce_adapter_top1': 100 * oracle['ce_correct'] / oracle['count'],
         'any_adapter_correct_top1': 100 * oracle['any_correct'] / oracle['count'],
         'min_ce_mean': oracle['ce_sum'] / oracle['count'],
