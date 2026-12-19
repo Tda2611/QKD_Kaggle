@@ -18,6 +18,7 @@ from backbone.paper_qkd import (
     TaskRepresentationBank,
     weighted_adapter_fusion,
 )
+from backbone.quanta_adapter import QuanTAAdapter
 
 
 def _resolve_checkpoint(path):
@@ -692,6 +693,7 @@ class VisionTransformer(nn.Module):
                 n_qubits=tuning_config.n_qubits,
                 n_layers=tuning_config.quantum_layers,
                 temperature=tuning_config.get('qgtm_temperature', 1.0),
+                score_scale=tuning_config.get('qgtm_score_scale', 1.0),
             )
             self.inference_routing = tuning_config.get(
                 'inference_routing', 'weighted_fusion'
@@ -804,10 +806,21 @@ class VisionTransformer(nn.Module):
         config = self.config
         self.cur_adapter = nn.ModuleList()
         for i in range(len(self.blocks)):
-            adapter = Adapter(self.config, dropout=0.1, bottleneck=config.ffn_num,
-                                init_option=config.ffn_adapter_init_option,
-                                adapter_scalar=config.ffn_adapter_scalar,
-                                adapter_layernorm_option=config.ffn_adapter_layernorm_option).to(self._device)
+            if config.get('adapter_type', 'bottleneck') == 'quanta':
+                adapter = QuanTAAdapter(
+                    hidden_dim=self.embed_dim,
+                    tensor_dims=config.get('quanta_tensor_dims', (8, 8, 12)),
+                    gate_pairs=config.get('quanta_gate_pairs', ((0, 1), (1, 2), (0, 2))),
+                    dropout=config.get('quanta_dropout', 0.1),
+                    scale=config.get('quanta_scale', 1.0),
+                    layernorm_option=config.get('quanta_layernorm_option', 'none'),
+                    init_std=config.get('quanta_init_std', 0.02),
+                ).to(self._device)
+            else:
+                adapter = Adapter(self.config, dropout=0.1, bottleneck=config.ffn_num,
+                                  init_option=config.ffn_adapter_init_option,
+                                  adapter_scalar=config.ffn_adapter_scalar,
+                                  adapter_layernorm_option=config.ffn_adapter_layernorm_option).to(self._device)
             self.cur_adapter.append(adapter)
         self.cur_adapter.requires_grad_(True)
 
