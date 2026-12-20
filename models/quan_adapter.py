@@ -35,6 +35,7 @@ class Learner(BaseLearner):
         self.paper_qkd = self.method_variant == "paper_qkd"
         self.lambda_kd = args.get("lambda_kd", 1.0)
         self.lambda_sparse = args.get("lambda_sparse", 0.05)
+        self.lambda_route = float(args.get("lambda_route", 0.0))
         self.lambda_utility = args.get("lambda_utility", 0.0)
         self.utility_temperature = args.get("utility_temperature", 1.0)
         if self.lambda_utility < 0 or self.utility_temperature <= 0:
@@ -533,6 +534,7 @@ class Learner(BaseLearner):
                 loss_kd = raw_logits.new_zeros(())
                 loss_sparse = raw_logits.new_zeros(())
                 loss_utility = raw_logits.new_zeros(())
+                loss_route = raw_logits.new_zeros(())
                 loss_adapter_robust = raw_logits.new_zeros(())
                 if self.lambda_adapter_robust > 0:
                     perturbed_inputs = inputs + torch.randn_like(inputs) * self.adapter_robust_noise
@@ -566,11 +568,24 @@ class Learner(BaseLearner):
                     batch_alpha_sum = alpha.detach().sum(dim=0)
                     alpha_sum = batch_alpha_sum if alpha_sum is None else alpha_sum + batch_alpha_sum
                     alpha_count += alpha.shape[0]
+                    if self.lambda_route > 0 and 'task_scores' in outputs:
+                        route_targets = torch.full(
+                            (outputs['task_scores'].shape[0],),
+                            self._cur_task,
+                            dtype=torch.long,
+                            device=outputs['task_scores'].device,
+                        )
+                        if self._cur_task >= outputs['task_scores'].shape[1]:
+                            raise RuntimeError(
+                                'supervised routing target is outside the task-score pool'
+                            )
+                        loss_route = F.cross_entropy(outputs['task_scores'], route_targets)
                 loss = (
                     loss_ce
                     + self.lambda_kd * loss_kd
                     + self.lambda_sparse * loss_sparse
                     + self.lambda_utility * loss_utility
+                    + self.lambda_route * loss_route
                     + self.lambda_adapter_robust * loss_adapter_robust
                 )
                 torch.cuda.synchronize(self._device)
