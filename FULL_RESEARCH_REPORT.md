@@ -501,3 +501,38 @@ Forgetting ≈ 1.45%
 ```
 
 Tuy nhiên quantum router chưa vượt uniform routing. Hướng đang được kiểm chứng là supervised quantum routing với các mức `lambda_route` tăng dần. Các thí nghiệm tắt classifier alignment là bắt buộc để xác định liệu cải tiến thực sự đến từ QuanTA adapter và quantum router hay chỉ đến từ classifier alignment.
+
+## 17. Kết quả ablation supervised routing đầy đủ
+
+Sáu cấu hình đã được chạy trên 3 task CUB với cùng seed 1993:
+
+| Lambda route | Classifier alignment | Average Accuracy (%) | Forgetting (%) | Routing accuracy cuối (%) |
+|---:|:---:|---:|---:|---:|
+| 0.2 | Có | 96.403 | 2.050 | 33.98 |
+| 0.5 | Có | **96.473** | **1.880** | 35.09 |
+| 1.0 | Có | 96.433 | 1.965 | 33.68 |
+| 0.2 | Không | 92.353 | 7.065 | 33.45 |
+| 0.5 | Không | 92.297 | 7.340 | 33.16 |
+| 1.0 | Không | 92.080 | 8.195 | 32.98 |
+
+Cấu hình tốt nhất trong nhóm là:
+
+```text
+QuanTA + QKD + functional representation
++ supervised quantum routing, lambda_route = 0.5
++ classifier alignment
+
+Average Accuracy: 96.473%
+Forgetting: 1.880%
+```
+
+So với `lambda_route=0.2` có alignment, mức cải thiện là nhỏ:
+
+```text
+Accuracy: +0.070 điểm phần trăm
+Forgetting: giảm 0.170 điểm phần trăm
+```
+
+Khi tắt classifier alignment, accuracy giảm xuống khoảng 92% và forgetting tăng lên 7–8% ở cả ba mức lambda. Điều này cho thấy classifier alignment vẫn là nguồn đóng góp chính của kết quả hiện tại.
+
+Routing accuracy cuối vẫn gần mức ngẫu nhiên của 3 task là 33.33%. Vì vậy supervised routing có tác động đến quá trình train nhưng chưa chứng minh được một quantum routing gain độc lập. Kết quả tốt nhất nên được báo cáo là kết quả của toàn bộ framework, không nên quy toàn bộ cải thiện cho quantum router.
