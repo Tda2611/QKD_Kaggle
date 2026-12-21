@@ -95,6 +95,10 @@ def main():
         cfg = dict(base)
         cfg.update(ADAPTER_BASE, adapter_type="bottleneck", task_representation_mode="svd")
         print(write("adp_bottleneck_3task", cfg))
+        cfg = dict(base)
+        cfg.update(ADAPTER_BASE, adapter_type="bottleneck", task_representation_mode="svd",
+                   epochs=1, max_tasks_to_run=2, crct_epochs=1)
+        print(write("adp_bottleneck_smoke", cfg))
         # Smoke test: 2 tasks x 1 epoch, tiny alignment budget; verifies data, weights, CUDA, adapter class.
         cfg = dict(base)
         cfg.update(ADAPTER_BASE, epochs=1, max_tasks_to_run=2, crct_epochs=1)
