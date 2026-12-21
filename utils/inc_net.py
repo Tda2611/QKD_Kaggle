@@ -41,6 +41,15 @@ def get_backbone(args, pretrained=False):
                 routing_controller=args.get("routing_controller", "quantum"),
                 training_routing=args.get("training_routing", "historical_only"),
                 utility_enabled=args.get("lambda_utility", 0.0) > 0,
+                # Adapter selection/options. These were previously never forwarded, so
+                # adapter_type="quanta" silently built the bottleneck adapter.
+                adapter_type=args.get("adapter_type", "bottleneck"),
+                quanta_tensor_dims=args.get("quanta_tensor_dims", [8, 8, 12]),
+                quanta_gate_pairs=args.get("quanta_gate_pairs", [[0, 1], [1, 2], [0, 2]]),
+                quanta_dropout=args.get("quanta_dropout", 0.1),
+                quanta_scale=args.get("quanta_scale", 1.0),
+                quanta_layernorm_option=args.get("quanta_layernorm_option", "none"),
+                quanta_init_std=args.get("quanta_init_std", 0.02),
                 inference_routing=args.get("inference_routing", "weighted_fusion"),
                 pretrained_checkpoint=(
                     args.get("pretrained_checkpoint")
