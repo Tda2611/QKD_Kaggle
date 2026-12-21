@@ -1,0 +1,257 @@
+2026-12-21 15:14:26,644 [trainer.py] => config: exps/cub/adp_bottleneck_3task.json
+2026-12-21 15:14:26,644 [trainer.py] => exp: task1/align-mote/anchor/20
+2026-12-21 15:14:26,645 [trainer.py] => prefix: adp_bottleneck_3task
+2026-12-21 15:14:26,645 [trainer.py] => dataset: cub
+2026-12-21 15:14:26,645 [trainer.py] => memory_size: 0
+2026-12-21 15:14:26,645 [trainer.py] => memory_per_class: 0
+2026-12-21 15:14:26,645 [trainer.py] => fixed_memory: False
+2026-12-21 15:14:26,645 [trainer.py] => shuffle: True
+2026-12-21 15:14:26,645 [trainer.py] => init_cls: 20
+2026-12-21 15:14:26,645 [trainer.py] => increment: 20
+2026-12-21 15:14:26,645 [trainer.py] => model_name: quan_adapter
+2026-12-21 15:14:26,645 [trainer.py] => method_variant: paper_qkd
+2026-12-21 15:14:26,645 [trainer.py] => backbone_type: vit_base_patch16_224_in21k_quan_adapter
+2026-12-21 15:14:26,645 [trainer.py] => adapter_type: bottleneck
+2026-12-21 15:14:26,645 [trainer.py] => quanta_tensor_dims: [8, 8, 12]
+2026-12-21 15:14:26,645 [trainer.py] => quanta_gate_pairs: [[0, 1], [1, 2], [0, 2]]
+2026-12-21 15:14:26,645 [trainer.py] => quanta_dropout: 0.1
+2026-12-21 15:14:26,645 [trainer.py] => quanta_init_std: 0.02
+2026-12-21 15:14:26,645 [trainer.py] => device: [device(type='cuda', index=0)]
+2026-12-21 15:14:26,645 [trainer.py] => seed: 1993
+2026-12-21 15:14:26,645 [trainer.py] => epochs: 20
+2026-12-21 15:14:26,645 [trainer.py] => init_lr: 0.05
+2026-12-21 15:14:26,645 [trainer.py] => batch_size: 32
+2026-12-21 15:14:26,646 [trainer.py] => weight_decay: 0.0005
+2026-12-21 15:14:26,646 [trainer.py] => min_lr: 0
+2026-12-21 15:14:26,646 [trainer.py] => optimizer: sgd
+2026-12-21 15:14:26,646 [trainer.py] => scheduler: cosine
+2026-12-21 15:14:26,646 [trainer.py] => init_milestones: [10]
+2026-12-21 15:14:26,646 [trainer.py] => init_lr_decay: 0.1
+2026-12-21 15:14:26,646 [trainer.py] => pretrained: True
+2026-12-21 15:14:26,646 [trainer.py] => drop: 0.0
+2026-12-21 15:14:26,646 [trainer.py] => drop_path: 0.0
+2026-12-21 15:14:26,646 [trainer.py] => ffn_num: 64
+2026-12-21 15:14:26,646 [trainer.py] => n_qubits: 3
+2026-12-21 15:14:26,646 [trainer.py] => quantum_layers: 3
+2026-12-21 15:14:26,646 [trainer.py] => svd_dim: 12
+2026-12-21 15:14:26,646 [trainer.py] => task_representation_mode: svd
+2026-12-21 15:14:26,646 [trainer.py] => qgtm_score_scale: 1.0
+2026-12-21 15:14:26,647 [trainer.py] => lambda_kd: 1.0
+2026-12-21 15:14:26,647 [trainer.py] => lambda_sparse: 0.05
+2026-12-21 15:14:26,647 [trainer.py] => lambda_route: 0.0
+2026-12-21 15:14:26,647 [trainer.py] => qgtm_temperature: 1.0
+2026-12-21 15:14:26,647 [trainer.py] => kd_temperature: 1.0
+2026-12-21 15:14:26,647 [trainer.py] => sparsity_mode: paper_exact
+2026-12-21 15:14:26,647 [trainer.py] => routing_controller: uniform
+2026-12-21 15:14:26,647 [trainer.py] => training_routing: include_current_fused
+2026-12-21 15:14:26,647 [trainer.py] => inference_routing: weighted_fusion
+2026-12-21 15:14:26,647 [trainer.py] => classifier_alignment: False
+2026-12-21 15:14:26,647 [trainer.py] => max_tasks_to_run: 3
+2026-12-21 15:14:26,647 [trainer.py] => benchmark_inference: False
+2026-12-21 15:14:26,647 [trainer.py] => quantum_epochs: 10
+2026-12-21 15:14:26,647 [trainer.py] => crct_epochs: 30
+2026-12-21 15:14:26,647 [trainer.py] => ca_lr: 0.005
+2026-12-21 15:14:26,647 [trainer.py] => ca_storage_efficient_method: covariance
+2026-12-21 15:14:26,647 [trainer.py] => ca_storage_efficient_method_choices: ['covariance', 'multi-centroid', 'variance']
+2026-12-21 15:14:26,647 [trainer.py] => n_centroids: 10
+2026-12-21 15:14:26,647 [trainer.py] => print_forget: True
+2026-12-21 15:14:26,647 [trainer.py] => log_ncm: True
+2026-12-21 15:14:26,647 [trainer.py] => quanta_scale: 0.1
+2026-12-21 15:14:26,688 [data_manager.py] => [168, 136, 51, 9, 183, 101, 171, 99, 42, 159, 191, 70, 16, 188, 27, 10, 175, 26, 68, 187, 98, 6, 85, 35, 112, 43, 100, 0, 103, 181, 88, 59, 4, 2, 116, 174, 94, 80, 106, 1, 147, 17, 141, 131, 72, 23, 173, 54, 197, 118, 87, 32, 79, 104, 91, 19, 135, 107, 178, 36, 11, 199, 142, 8, 122, 3, 28, 57, 153, 172, 190, 56, 49, 44, 97, 62, 151, 169, 194, 55, 192, 12, 189, 78, 66, 180, 15, 137, 109, 134, 92, 119, 126, 52, 170, 40, 148, 65, 144, 64, 138, 45, 77, 89, 154, 90, 71, 193, 74, 30, 113, 143, 96, 84, 67, 50, 186, 156, 69, 21, 18, 111, 108, 58, 125, 157, 150, 110, 182, 129, 166, 83, 81, 60, 13, 165, 14, 176, 63, 117, 5, 22, 145, 121, 38, 41, 82, 127, 114, 20, 31, 53, 37, 163, 196, 130, 152, 162, 86, 76, 24, 34, 184, 149, 33, 128, 198, 155, 146, 167, 139, 120, 140, 102, 47, 25, 158, 123, 46, 164, 61, 7, 115, 75, 133, 160, 105, 132, 179, 124, 48, 73, 93, 39, 95, 195, 29, 177, 185, 161]
+2026-12-21 15:14:28,959 [quan_adapter.py] => 87,146,720 model total parameters.
+2026-12-21 15:14:28,960 [quan_adapter.py] => 1,348,064 model training parameters.
+2026-12-21 15:14:28,961 [quan_adapter.py] => head.weight: 153600
+2026-12-21 15:14:28,961 [quan_adapter.py] => head.bias: 200
+2026-12-21 15:14:28,961 [quan_adapter.py] => qgtm.sample_projection.weight: 2304
+2026-12-21 15:14:28,961 [quan_adapter.py] => qgtm.sample_projection.bias: 3
+2026-12-21 15:14:28,961 [quan_adapter.py] => qgtm.task_projection.weight: 2304
+2026-12-21 15:14:28,961 [quan_adapter.py] => qgtm.task_projection.bias: 3
+2026-12-21 15:14:28,962 [quan_adapter.py] => qgtm.circuit.ry: 9
+2026-12-21 15:14:28,962 [quan_adapter.py] => qgtm.circuit.rz: 9
+2026-12-21 15:14:28,962 [quan_adapter.py] => cur_adapter.0.down_proj.weight: 49152
+2026-12-21 15:14:28,962 [quan_adapter.py] => cur_adapter.0.down_proj.bias: 64
+2026-12-21 15:14:28,962 [quan_adapter.py] => cur_adapter.0.up_proj.weight: 49152
+2026-12-21 15:14:28,962 [quan_adapter.py] => cur_adapter.0.up_proj.bias: 768
+2026-12-21 15:14:28,962 [quan_adapter.py] => cur_adapter.1.down_proj.weight: 49152
+2026-12-21 15:14:28,963 [quan_adapter.py] => cur_adapter.1.down_proj.bias: 64
+2026-12-21 15:14:28,963 [quan_adapter.py] => cur_adapter.1.up_proj.weight: 49152
+2026-12-21 15:14:28,963 [quan_adapter.py] => cur_adapter.1.up_proj.bias: 768
+2026-12-21 15:14:28,963 [quan_adapter.py] => cur_adapter.2.down_proj.weight: 49152
+2026-12-21 15:14:28,963 [quan_adapter.py] => cur_adapter.2.down_proj.bias: 64
+2026-12-21 15:14:28,963 [quan_adapter.py] => cur_adapter.2.up_proj.weight: 49152
+2026-12-21 15:14:28,963 [quan_adapter.py] => cur_adapter.2.up_proj.bias: 768
+2026-12-21 15:14:28,963 [quan_adapter.py] => cur_adapter.3.down_proj.weight: 49152
+2026-12-21 15:14:28,963 [quan_adapter.py] => cur_adapter.3.down_proj.bias: 64
+2026-12-21 15:14:28,964 [quan_adapter.py] => cur_adapter.3.up_proj.weight: 49152
+2026-12-21 15:14:28,964 [quan_adapter.py] => cur_adapter.3.up_proj.bias: 768
+2026-12-21 15:14:28,964 [quan_adapter.py] => cur_adapter.4.down_proj.weight: 49152
+2026-12-21 15:14:28,964 [quan_adapter.py] => cur_adapter.4.down_proj.bias: 64
+2026-12-21 15:14:28,964 [quan_adapter.py] => cur_adapter.4.up_proj.weight: 49152
+2026-12-21 15:14:28,964 [quan_adapter.py] => cur_adapter.4.up_proj.bias: 768
+2026-12-21 15:14:28,964 [quan_adapter.py] => cur_adapter.5.down_proj.weight: 49152
+2026-12-21 15:14:28,964 [quan_adapter.py] => cur_adapter.5.down_proj.bias: 64
+2026-12-21 15:14:28,965 [quan_adapter.py] => cur_adapter.5.up_proj.weight: 49152
+2026-12-21 15:14:28,965 [quan_adapter.py] => cur_adapter.5.up_proj.bias: 768
+2026-12-21 15:14:28,965 [quan_adapter.py] => cur_adapter.6.down_proj.weight: 49152
+2026-12-21 15:14:28,965 [quan_adapter.py] => cur_adapter.6.down_proj.bias: 64
+2026-12-21 15:14:28,965 [quan_adapter.py] => cur_adapter.6.up_proj.weight: 49152
+2026-12-21 15:14:28,965 [quan_adapter.py] => cur_adapter.6.up_proj.bias: 768
+2026-12-21 15:14:28,965 [quan_adapter.py] => cur_adapter.7.down_proj.weight: 49152
+2026-12-21 15:14:28,965 [quan_adapter.py] => cur_adapter.7.down_proj.bias: 64
+2026-12-21 15:14:28,965 [quan_adapter.py] => cur_adapter.7.up_proj.weight: 49152
+2026-12-21 15:14:28,966 [quan_adapter.py] => cur_adapter.7.up_proj.bias: 768
+2026-12-21 15:14:28,966 [quan_adapter.py] => cur_adapter.8.down_proj.weight: 49152
+2026-12-21 15:14:28,966 [quan_adapter.py] => cur_adapter.8.down_proj.bias: 64
+2026-12-21 15:14:28,966 [quan_adapter.py] => cur_adapter.8.up_proj.weight: 49152
+2026-12-21 15:14:28,966 [quan_adapter.py] => cur_adapter.8.up_proj.bias: 768
+2026-12-21 15:14:28,966 [quan_adapter.py] => cur_adapter.9.down_proj.weight: 49152
+2026-12-21 15:14:28,966 [quan_adapter.py] => cur_adapter.9.down_proj.bias: 64
+2026-12-21 15:14:28,966 [quan_adapter.py] => cur_adapter.9.up_proj.weight: 49152
+2026-12-21 15:14:28,967 [quan_adapter.py] => cur_adapter.9.up_proj.bias: 768
+2026-12-21 15:14:28,967 [quan_adapter.py] => cur_adapter.10.down_proj.weight: 49152
+2026-12-21 15:14:28,967 [quan_adapter.py] => cur_adapter.10.down_proj.bias: 64
+2026-12-21 15:14:28,967 [quan_adapter.py] => cur_adapter.10.up_proj.weight: 49152
+2026-12-21 15:14:28,967 [quan_adapter.py] => cur_adapter.10.up_proj.bias: 768
+2026-12-21 15:14:28,967 [quan_adapter.py] => cur_adapter.11.down_proj.weight: 49152
+2026-12-21 15:14:28,967 [quan_adapter.py] => cur_adapter.11.down_proj.bias: 64
+2026-12-21 15:14:28,967 [quan_adapter.py] => cur_adapter.11.up_proj.weight: 49152
+2026-12-21 15:14:28,967 [quan_adapter.py] => cur_adapter.11.up_proj.bias: 768
+2026-12-21 15:14:28,968 [trainer.py] => All params: 87146720
+2026-12-21 15:14:28,969 [trainer.py] => Trainable params: 1348064
+2026-12-21 15:14:28,969 [quan_adapter.py] => Learning on 0-20
+2026-12-21 15:14:29,086 [run_info.py] => [RUN_INFO] {"adapter_class": "Adapter", "adapter_params_current": 1189632, "adapter_params_stored_previous": 0, "adapter_type_config": "bottleneck", "all_params": 87146720, "backbone_params": 85957088, "config_path": "exps/cub/adp_bottleneck_3task.json", "git_commit": "88597a0", "seed": 1993, "task": 0, "trainable_params": 1348064}
+2026-12-21 15:14:29,086 [quan_adapter.py] => Stage 1: Training Adapter for Task 0
+2026-12-21 15:19:43,120 [quan_adapter.py] => Task 0, Epoch 20/20 => Loss 0.110, Train_accy 97.67, Time 15.74s, Throughput 38.12 imgs/s [CE 0.110, QKD 0.000, Sparse 0.000]
+2026-12-21 15:19:43,121 [quan_adapter.py] => [ADAPTER TRAINING] Avg Epoch Time: 15.70s, Avg Throughput: 38.23 imgs/s
+2026-12-21 15:19:43,121 [quan_adapter.py] => ================================================================================
+2026-12-21 15:19:43,121 [quan_adapter.py] => [COMPONENT-LEVEL RUNTIME BREAKDOWN] Task 0 - Adapter Training
+2026-12-21 15:19:43,122 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-21 15:19:43,122 [quan_adapter.py] =>   backbone_forward         :    0.000s per epoch
+2026-12-21 15:19:43,122 [quan_adapter.py] =>   adapter_forward          :    7.460s per epoch
+2026-12-21 15:19:43,122 [quan_adapter.py] =>   loss_computation         :    0.023s per epoch
+2026-12-21 15:19:43,122 [quan_adapter.py] =>   backward                 :    7.432s per epoch
+2026-12-21 15:19:43,122 [quan_adapter.py] =>   optimizer_step           :    0.022s per epoch
+2026-12-21 15:19:43,123 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-21 15:19:43,123 [quan_adapter.py] =>   backbone_forward         :   0.00%
+2026-12-21 15:19:43,123 [quan_adapter.py] =>   adapter_forward          :  49.94%
+2026-12-21 15:19:43,123 [quan_adapter.py] =>   loss_computation         :   0.16%
+2026-12-21 15:19:43,123 [quan_adapter.py] =>   backward                 :  49.75%
+2026-12-21 15:19:43,123 [quan_adapter.py] =>   optimizer_step           :   0.15%
+2026-12-21 15:19:43,123 [quan_adapter.py] => ================================================================================
+2026-12-21 15:20:17,548 [quan_adapter.py] => NCM_DIAG task 0: {'ncm_acc': 96.627, 'ncm_new': 96.627}
+2026-12-21 15:20:17,549 [quan_adapter.py] => ============================================================
+2026-12-21 15:20:17,549 [quan_adapter.py] => [TRAINING PERFORMANCE] Task 0
+2026-12-21 15:20:17,549 [quan_adapter.py] =>   Adapter Training Time: 314.04s
+2026-12-21 15:20:17,549 [quan_adapter.py] =>   Quantum Training Time: 0.00s
+2026-12-21 15:20:17,549 [quan_adapter.py] =>   Total Training Time: 348.46s
+2026-12-21 15:20:17,549 [quan_adapter.py] =>   Peak Memory (Training): 2.992 GB
+2026-12-21 15:20:17,549 [quan_adapter.py] => ============================================================
+2026-12-21 15:20:34,218 [quan_adapter.py] => Task correct: 100.0
+2026-12-21 15:20:34,218 [quan_adapter.py] => Task acc: 97.13322091062395
+2026-12-21 15:20:34,219 [quan_adapter.py] => QGTM routing accuracy: 100.00
+2026-12-21 15:20:34,219 [quan_adapter.py] => QGTM routing confusion (rows=true, cols=pred):
+[[593]]
+2026-12-21 15:20:34,220 [quan_adapter.py] => QGTM mean alpha by true task:
+[[1.]]
+2026-12-21 15:20:34,221 [trainer.py] => No NME accuracy.
+2026-12-21 15:20:34,221 [trainer.py] => CNN: {'total': np.float64(97.13), '00-19': np.float64(97.13), 'old': 0, 'new': np.float64(97.13)}
+2026-12-21 15:20:34,222 [trainer.py] => CNN top1 curve: [np.float64(97.13)]
+2026-12-21 15:20:34,222 [trainer.py] => CNN top5 curve: [np.float64(99.83)]
+
+2026-12-21 15:20:34,222 [trainer.py] => Average Accuracy (CNN): 97.13 
+
+2026-12-21 15:20:34,223 [trainer.py] => All params: 88336352
+2026-12-21 15:20:34,225 [trainer.py] => Trainable params: 1348064
+2026-12-21 15:20:34,225 [quan_adapter.py] => Learning on 20-40
+2026-12-21 15:20:34,238 [run_info.py] => [RUN_INFO] {"adapter_class": "Adapter", "adapter_params_current": 1189632, "adapter_params_stored_previous": 1189632, "adapter_type_config": "bottleneck", "all_params": 88336352, "backbone_params": 85957088, "config_path": "exps/cub/adp_bottleneck_3task.json", "git_commit": "88597a0", "seed": 1993, "task": 1, "trainable_params": 1348064}
+2026-12-21 15:20:34,239 [quan_adapter.py] => Stage 1: Training Adapter for Task 1
+2026-12-21 15:28:18,803 [quan_adapter.py] => Task 1, Epoch 20/20 => Loss 0.112, Train_accy 98.50, Time 23.32s, Throughput 25.68 imgs/s [CE 0.061, QKD 0.002, Sparse 1.000] [Alpha_mean [0.5, 0.5], QGTM_grad 0.000e+00]
+2026-12-21 15:28:18,804 [quan_adapter.py] => [ADAPTER TRAINING] Avg Epoch Time: 23.23s, Avg Throughput: 25.79 imgs/s
+2026-12-21 15:28:18,804 [quan_adapter.py] => ================================================================================
+2026-12-21 15:28:18,804 [quan_adapter.py] => [COMPONENT-LEVEL RUNTIME BREAKDOWN] Task 1 - Adapter Training
+2026-12-21 15:28:18,804 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-21 15:28:18,804 [quan_adapter.py] =>   backbone_forward         :    0.000s per epoch
+2026-12-21 15:28:18,804 [quan_adapter.py] =>   adapter_forward          :   14.989s per epoch
+2026-12-21 15:28:18,805 [quan_adapter.py] =>   loss_computation         :    0.033s per epoch
+2026-12-21 15:28:18,805 [quan_adapter.py] =>   backward                 :    7.437s per epoch
+2026-12-21 15:28:18,805 [quan_adapter.py] =>   optimizer_step           :    0.021s per epoch
+2026-12-21 15:28:18,805 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-21 15:28:18,805 [quan_adapter.py] =>   backbone_forward         :   0.00%
+2026-12-21 15:28:18,806 [quan_adapter.py] =>   adapter_forward          :  66.68%
+2026-12-21 15:28:18,806 [quan_adapter.py] =>   loss_computation         :   0.14%
+2026-12-21 15:28:18,806 [quan_adapter.py] =>   backward                 :  33.08%
+2026-12-21 15:28:18,806 [quan_adapter.py] =>   optimizer_step           :   0.09%
+2026-12-21 15:28:18,806 [quan_adapter.py] => ================================================================================
+2026-12-21 15:29:54,780 [quan_adapter.py] => NCM_DIAG task 1: {'ncm_acc': 96.597, 'ncm_old': 95.953, 'ncm_new': 97.288}
+2026-12-21 15:29:54,780 [quan_adapter.py] => ============================================================
+2026-12-21 15:29:54,781 [quan_adapter.py] => [TRAINING PERFORMANCE] Task 1
+2026-12-21 15:29:54,781 [quan_adapter.py] =>   Adapter Training Time: 464.57s
+2026-12-21 15:29:54,781 [quan_adapter.py] =>   Quantum Training Time: 0.00s
+2026-12-21 15:29:54,781 [quan_adapter.py] =>   Total Training Time: 560.54s
+2026-12-21 15:29:54,781 [quan_adapter.py] =>   Peak Memory (Training): 3.075 GB
+2026-12-21 15:29:54,781 [quan_adapter.py] => ============================================================
+2026-12-21 15:30:40,119 [quan_adapter.py] => Task correct: 94.67713787085515
+2026-12-21 15:30:40,119 [quan_adapter.py] => Task acc: 97.03315881326353
+2026-12-21 15:30:40,120 [quan_adapter.py] => QGTM routing accuracy: 51.75
+2026-12-21 15:30:40,120 [quan_adapter.py] => QGTM routing confusion (rows=true, cols=pred):
+[[593   0]
+ [553   0]]
+2026-12-21 15:30:40,121 [quan_adapter.py] => QGTM mean alpha by true task:
+[[0.5 0.5]
+ [0.5 0.5]]
+2026-12-21 15:30:40,123 [trainer.py] => No NME accuracy.
+2026-12-21 15:30:40,123 [trainer.py] => CNN: {'total': np.float64(92.06), '00-19': np.float64(95.28), '20-39': np.float64(88.61), 'old': np.float64(95.28), 'new': np.float64(88.61)}
+2026-12-21 15:30:40,123 [trainer.py] => CNN top1 curve: [np.float64(97.13), np.float64(92.06)]
+2026-12-21 15:30:40,123 [trainer.py] => CNN top5 curve: [np.float64(99.83), np.float64(99.48)]
+
+2026-12-21 15:30:40,123 [trainer.py] => Average Accuracy (CNN): 94.595 
+
+2026-12-21 15:30:40,125 [trainer.py] => All params: 89525984
+2026-12-21 15:30:40,126 [trainer.py] => Trainable params: 1348064
+2026-12-21 15:30:40,126 [quan_adapter.py] => Learning on 40-60
+2026-12-21 15:30:40,141 [run_info.py] => [RUN_INFO] {"adapter_class": "Adapter", "adapter_params_current": 1189632, "adapter_params_stored_previous": 2379264, "adapter_type_config": "bottleneck", "all_params": 89525984, "backbone_params": 85957088, "config_path": "exps/cub/adp_bottleneck_3task.json", "git_commit": "88597a0", "seed": 1993, "task": 2, "trainable_params": 1348064}
+2026-12-21 15:30:40,142 [quan_adapter.py] => Stage 1: Training Adapter for Task 2
+2026-12-21 15:41:00,366 [quan_adapter.py] => Task 2, Epoch 20/20 => Loss 0.199, Train_accy 95.67, Time 30.95s, Throughput 19.38 imgs/s [CE 0.146, QKD 0.003, Sparse 1.000] [Alpha_mean [0.3333, 0.3333, 0.3333], QGTM_grad 0.000e+00]
+2026-12-21 15:41:00,367 [quan_adapter.py] => [ADAPTER TRAINING] Avg Epoch Time: 31.01s, Avg Throughput: 19.35 imgs/s
+2026-12-21 15:41:00,367 [quan_adapter.py] => ================================================================================
+2026-12-21 15:41:00,367 [quan_adapter.py] => [COMPONENT-LEVEL RUNTIME BREAKDOWN] Task 2 - Adapter Training
+2026-12-21 15:41:00,367 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-21 15:41:00,367 [quan_adapter.py] =>   backbone_forward         :    0.000s per epoch
+2026-12-21 15:41:00,368 [quan_adapter.py] =>   adapter_forward          :   22.671s per epoch
+2026-12-21 15:41:00,368 [quan_adapter.py] =>   loss_computation         :    0.032s per epoch
+2026-12-21 15:41:00,368 [quan_adapter.py] =>   backward                 :    7.467s per epoch
+2026-12-21 15:41:00,368 [quan_adapter.py] =>   optimizer_step           :    0.021s per epoch
+2026-12-21 15:41:00,368 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-21 15:41:00,368 [quan_adapter.py] =>   backbone_forward         :   0.00%
+2026-12-21 15:41:00,369 [quan_adapter.py] =>   adapter_forward          :  75.09%
+2026-12-21 15:41:00,369 [quan_adapter.py] =>   loss_computation         :   0.11%
+2026-12-21 15:41:00,369 [quan_adapter.py] =>   backward                 :  24.73%
+2026-12-21 15:41:00,369 [quan_adapter.py] =>   optimizer_step           :   0.07%
+2026-12-21 15:41:00,369 [quan_adapter.py] => ================================================================================
+2026-12-21 15:44:08,450 [quan_adapter.py] => NCM_DIAG task 2: {'ncm_acc': 94.845, 'ncm_old': 94.939, 'ncm_new': 94.652}
+2026-12-21 15:44:08,451 [quan_adapter.py] => ============================================================
+2026-12-21 15:44:08,451 [quan_adapter.py] => [TRAINING PERFORMANCE] Task 2
+2026-12-21 15:44:08,451 [quan_adapter.py] =>   Adapter Training Time: 620.23s
+2026-12-21 15:44:08,451 [quan_adapter.py] =>   Quantum Training Time: 0.00s
+2026-12-21 15:44:08,451 [quan_adapter.py] =>   Total Training Time: 808.31s
+2026-12-21 15:44:08,451 [quan_adapter.py] =>   Peak Memory (Training): 3.098 GB
+2026-12-21 15:44:08,451 [quan_adapter.py] => ============================================================
+2026-12-21 15:45:36,701 [quan_adapter.py] => Task correct: 90.33391915641477
+2026-12-21 15:45:36,701 [quan_adapter.py] => Task acc: 97.30521382542472
+2026-12-21 15:45:36,702 [quan_adapter.py] => QGTM routing accuracy: 34.74
+2026-12-21 15:45:36,703 [quan_adapter.py] => QGTM routing confusion (rows=true, cols=pred):
+[[593   0   0]
+ [553   0   0]
+ [561   0   0]]
+2026-12-21 15:45:36,703 [quan_adapter.py] => QGTM mean alpha by true task:
+[[0.33333334 0.33333334 0.33333334]
+ [0.33333334 0.33333334 0.33333334]
+ [0.33333337 0.33333337 0.33333337]]
+2026-12-21 15:45:36,705 [trainer.py] => No NME accuracy.
+2026-12-21 15:45:36,706 [trainer.py] => CNN: {'total': np.float64(88.34), '00-19': np.float64(90.22), '20-39': np.float64(83.73), '40-59': np.float64(90.91), 'old': np.float64(87.09), 'new': np.float64(90.91)}
+2026-12-21 15:45:36,706 [trainer.py] => CNN top1 curve: [np.float64(97.13), np.float64(92.06), np.float64(88.34)]
+2026-12-21 15:45:36,706 [trainer.py] => CNN top5 curve: [np.float64(99.83), np.float64(99.48), np.float64(99.36)]
+
+2026-12-21 15:45:36,706 [trainer.py] => Average Accuracy (CNN): 92.50999999999999 
+
+2026-12-21 15:45:36,707 [trainer.py] => Forgetting (CNN): 5.894999999999996
