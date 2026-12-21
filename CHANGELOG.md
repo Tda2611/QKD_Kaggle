@@ -32,3 +32,11 @@
   here (uniform router; ties resolve to task 0).
 - Not yet comparable: needs the same-protocol bottleneck run (`adp_bottleneck_3task_v1`) and more seeds.
 - Saved: results/adp_base_3task_confirm_v2/ (summary.json + log).
+
+## 2026-12-21 (adp_bottleneck_3task_v1 — same-protocol bottleneck baseline)
+- Bottleneck (`Adapter`, 1,189,632 params/task, commit 88597a0): avg 92.51%, forgetting 5.89%,
+  curve [97.13, 92.06, 88.34], NCM 96.63 / 96.60 / 94.85, 31.2 min.
+- Versus QuanTA base: +0.68 avg accuracy for QuanTA, +3.1 forgetting (worse), identical final NCM, 22.7% of the
+  parameters, ~18% slower. Single seed. See results/adp_comparison_3task_seed1993.md.
+- The earlier "QuanTA" no-alignment numbers (91.13% / 91.09%) match neither this bottleneck run nor the new QuanTA
+  run, so the "mislabeled as bottleneck" suspicion stays unverified (those runs used older code).

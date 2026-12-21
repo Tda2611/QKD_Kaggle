@@ -1,0 +1,185 @@
+{
+  "experiment": "adp_bottleneck_3task_v1",
+  "config": "exps/cub/adp_bottleneck_3task.json",
+  "config_contents": {
+    "prefix": "adp_bottleneck_3task",
+    "dataset": "cub",
+    "memory_size": 0,
+    "memory_per_class": 0,
+    "fixed_memory": false,
+    "shuffle": true,
+    "init_cls": 20,
+    "increment": 20,
+    "model_name": "quan_adapter",
+    "method_variant": "paper_qkd",
+    "backbone_type": "vit_base_patch16_224_in21k_quan_adapter",
+    "adapter_type": "bottleneck",
+    "quanta_tensor_dims": [
+      8,
+      8,
+      12
+    ],
+    "quanta_gate_pairs": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "quanta_dropout": 0.1,
+    "quanta_init_std": 0.02,
+    "device": [
+      "0"
+    ],
+    "seed": [
+      1993
+    ],
+    "epochs": 20,
+    "init_lr": 0.05,
+    "batch_size": 32,
+    "weight_decay": 0.0005,
+    "min_lr": 0,
+    "optimizer": "sgd",
+    "scheduler": "cosine",
+    "init_milestones": [
+      10
+    ],
+    "init_lr_decay": 0.1,
+    "pretrained": true,
+    "drop": 0.0,
+    "drop_path": 0.0,
+    "ffn_num": 64,
+    "n_qubits": 3,
+    "quantum_layers": 3,
+    "svd_dim": 12,
+    "task_representation_mode": "svd",
+    "qgtm_score_scale": 1.0,
+    "lambda_kd": 1.0,
+    "lambda_sparse": 0.05,
+    "lambda_route": 0.0,
+    "qgtm_temperature": 1.0,
+    "kd_temperature": 1.0,
+    "sparsity_mode": "paper_exact",
+    "routing_controller": "uniform",
+    "training_routing": "include_current_fused",
+    "inference_routing": "weighted_fusion",
+    "classifier_alignment": false,
+    "max_tasks_to_run": 3,
+    "benchmark_inference": false,
+    "quantum_epochs": 10,
+    "crct_epochs": 30,
+    "ca_lr": 0.005,
+    "ca_storage_efficient_method": "covariance",
+    "ca_storage_efficient_method_choices": [
+      "covariance",
+      "multi-centroid",
+      "variance"
+    ],
+    "n_centroids": 10,
+    "print_forget": true,
+    "log_ncm": true,
+    "quanta_scale": 0.1
+  },
+  "git_commit": "88597a0aa69e675e49f90e1848ff86b31b0e0664",
+  "seed": [
+    1993
+  ],
+  "adapter_type": "bottleneck",
+  "adapter_class": "Adapter",
+  "adapter_params_current": 1189632,
+  "trainable_params": 1348064,
+  "average_accuracy": 92.50999999999999,
+  "forgetting": 5.894999999999996,
+  "accuracy_curve": [
+    97.13,
+    92.06,
+    88.34
+  ],
+  "accuracy_matrix_text": "[[97.13 95.28 90.22]\n [ 0.   88.61 83.73]\n [ 0.    0.   90.91]]\n2026",
+  "routing_accuracy": 34.74,
+  "ncm_diagnostic_per_task": [
+    {
+      "task": 0,
+      "ncm_acc": 96.627,
+      "ncm_new": 96.627
+    },
+    {
+      "task": 1,
+      "ncm_acc": 96.597,
+      "ncm_old": 95.953,
+      "ncm_new": 97.288
+    },
+    {
+      "task": 2,
+      "ncm_acc": 94.845,
+      "ncm_old": 94.939,
+      "ncm_new": 94.652
+    }
+  ],
+  "run_info_per_task": [
+    {
+      "adapter_class": "Adapter",
+      "adapter_params_current": 1189632,
+      "adapter_params_stored_previous": 0,
+      "adapter_type_config": "bottleneck",
+      "all_params": 87146720,
+      "backbone_params": 85957088,
+      "config_path": "exps/cub/adp_bottleneck_3task.json",
+      "git_commit": "88597a0",
+      "seed": 1993,
+      "task": 0,
+      "trainable_params": 1348064
+    },
+    {
+      "adapter_class": "Adapter",
+      "adapter_params_current": 1189632,
+      "adapter_params_stored_previous": 1189632,
+      "adapter_type_config": "bottleneck",
+      "all_params": 88336352,
+      "backbone_params": 85957088,
+      "config_path": "exps/cub/adp_bottleneck_3task.json",
+      "git_commit": "88597a0",
+      "seed": 1993,
+      "task": 1,
+      "trainable_params": 1348064
+    },
+    {
+      "adapter_class": "Adapter",
+      "adapter_params_current": 1189632,
+      "adapter_params_stored_previous": 2379264,
+      "adapter_type_config": "bottleneck",
+      "all_params": 89525984,
+      "backbone_params": 85957088,
+      "config_path": "exps/cub/adp_bottleneck_3task.json",
+      "git_commit": "88597a0",
+      "seed": 1993,
+      "task": 2,
+      "trainable_params": 1348064
+    }
+  ],
+  "elapsed_seconds": 1873.9491593837738,
+  "log": "/kaggle/working/results_archive/adp_bottleneck_3task_v1/logs/adp_bottleneck_3task_1993_vit_base_patch16_224_in21k_quan_adapter.log",
+  "smoke_test": {
+    "passed": true,
+    "checks": {
+      "cuda": true,
+      "dataset_loaded": true,
+      "weights_loaded": true,
+      "run_info": true,
+      "adapter_type_config": true,
+      "adapter_class": true,
+      "trainable_params_logged": true,
+      "one_epoch_done": true,
+      "loss_finite_and_sane": true
+    },
+    "log": "logs/quan_adapter/task1/align-mote/anchor/20/cub/0/20/adp_bottleneck_smoke_1993_vit_base_patch16_224_in21k_quan_adapter.log"
+  },
+  "valid_bottleneck_run": true
+}
