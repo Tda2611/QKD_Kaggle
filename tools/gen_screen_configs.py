@@ -92,6 +92,9 @@ def main():
             cfg.update(ADAPTER_BASE)
             cfg.update(over)
             print(write(f"adp_{tag}_3task", cfg))
+            if tag != "base":  # each variant smoke-tests its own code path
+                smoke = dict(cfg, epochs=1, max_tasks_to_run=2, crct_epochs=1)
+                print(write(f"adp_{tag}_smoke", smoke))
         cfg = dict(base)
         cfg.update(ADAPTER_BASE, adapter_type="bottleneck", task_representation_mode="svd")
         print(write("adp_bottleneck_3task", cfg))

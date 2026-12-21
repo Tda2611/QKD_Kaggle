@@ -248,7 +248,7 @@ log = sorted(Path("{out}/results_archive/{name}/logs").glob("*.log"), key=lambda
 res = parse(str(log))
 infos = res["run_info_per_task"]
 stdout = open(STDOUT, encoding="utf-8", errors="replace").read()
-m = re.search(r"Accuracy Matrix \\(CNN\\):\\s*\\n((?:\\s*\\[?[\\d\\. \\]\\[]+\\n?)+)", stdout)
+m = re.search(r"Accuracy Matrix \\(CNN\\):\\s*\\n((?:[ \\t]*\\[[\\[\\]\\d\\. ]+\\n)+)", stdout)
 cfg = json.load(open(CONFIG))
 valid = bool(infos) and all(i["adapter_type_config"] == "{adapter}" and i["adapter_class"] == "{cls}" for i in infos)
 summary = {{

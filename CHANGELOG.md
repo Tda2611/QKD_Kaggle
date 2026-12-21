@@ -22,3 +22,13 @@
 - Probable cause: `quanta_scale` defaulted to 1.0, while the reference Q-KD-TA pipeline uses
   `scale = ffn_adapter_scalar = 0.1` (same lr 0.05). Default changed to 0.1; hypothesis, to be confirmed by rerun.
 - Added a hard stop on non-finite loss and a loss-sanity check (finite, < 5) to the Kaggle smoke test.
+
+## 2026-12-21 (adp_base_3task_confirm_v2 — first valid QuanTA run)
+- Commit d209d37, seed 1993, 3 tasks x 20 epochs, QuanTA (270,336 params/task), uniform router, no classifier
+  alignment. `[RUN_INFO]` confirms `QuanTAAdapter`. Training is stable after the scale fix (scale 0.1).
+- Average accuracy 93.19%, forgetting 9.03%, curve [96.46, 94.07, 89.05], 36.9 min on Kaggle T4.
+- NCM diagnostic (feature quality, uses old-class train images): 96.80 / 96.77 / 94.85 vs classifier 96.46 / 94.07 / 89.05.
+  The ~5.8 point gap at task 3 is classifier calibration, not feature quality. Routing accuracy 34.74% is meaningless
+  here (uniform router; ties resolve to task 0).
+- Not yet comparable: needs the same-protocol bottleneck run (`adp_bottleneck_3task_v1`) and more seeds.
+- Saved: results/adp_base_3task_confirm_v2/ (summary.json + log).
