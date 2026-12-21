@@ -69,6 +69,7 @@ def write(name, cfg):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--night1", action="store_true", help="write the overnight batch (extra seeds, alignment controls)")
     ap.add_argument("--adapter", action="store_true", help="write the adapter-design screening configs")
     ap.add_argument("--stage2", nargs="*", help="existing config names (without .json) to expand to 10 tasks")
     ap.add_argument("--seeds", nargs="*", type=int, default=[1993, 1994, 1995])
@@ -86,6 +87,24 @@ def main():
         return
     with open(BASE, encoding="utf-8") as f:
         base = json.load(f)
+    if a.night1:
+        def derive(src, name, **over):
+            with open(os.path.join(EXPS, src + ".json"), encoding="utf-8") as fh:
+                cfg = json.load(fh)
+            cfg.update(over)
+            print(write(name, cfg))
+        for seed in (1994, 1995):  # replicate the two reference adapters on new seeds
+            derive("adp_base_3task", f"adp_base_3task_s{seed}", seed=[seed])
+            derive("adp_bottleneck_3task", f"adp_bottleneck_3task_s{seed}", seed=[seed])
+        # same protocol but WITH classifier alignment (tests whether the QuanTA/bottleneck gap vanishes)
+        derive("adp_base_3task", "adp_base_align_3task", classifier_alignment=True)
+        derive("adp_bottleneck_3task", "adp_bottleneck_align_3task", classifier_alignment=True)
+        # alignment statistics computed with the exact test-time pipeline (ca_stats_consistent)
+        derive("adp_base_3task", "adp_base_align_castats_3task", classifier_alignment=True, ca_stats_consistent=True)
+        # smoke tests exercising both alignment code paths
+        derive("adp_base_smoke", "adp_base_align_smoke", classifier_alignment=True)
+        derive("adp_base_smoke", "adp_base_align_castats_smoke", classifier_alignment=True, ca_stats_consistent=True)
+        return
     if a.adapter:
         for tag, over in ADAPTER_VARIANTS:
             cfg = dict(base)
