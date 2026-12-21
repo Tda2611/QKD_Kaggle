@@ -9,6 +9,7 @@ from torch.utils.data import DataLoader
 from utils.inc_net import QuanAdapterNet
 from models.base import BaseLearner
 from utils.toolkit import tensor2numpy
+from utils.run_info import log_run_info
 from torch.distributions.multivariate_normal import MultivariateNormal
 from backbone.paper_qkd import TaskInteractionDistillation, sparsity_regularization, utility_routing_loss, utility_sample_diagnostics
 import time
@@ -44,6 +45,9 @@ class Learner(BaseLearner):
             raise ValueError('utility loss requires paper_qkd, include_current_fused and quantum router')
         self.sparsity_mode = args.get("sparsity_mode", "paper_exact")
         self.classifier_alignment = args.get("classifier_alignment", True)
+        self.ca_stats_consistent = bool(args.get("ca_stats_consistent", False))
+        if self.ca_stats_consistent and not self.paper_qkd:
+            raise ValueError("ca_stats_consistent requires method_variant=paper_qkd")
         self.lca_lambda = float(args.get("lca_lambda", 0.0))
         self.lca_noise_scale = float(args.get("lca_noise_scale", 0.05))
         self.lambda_adapter_robust = float(args.get("lambda_adapter_robust", 0.0))
@@ -121,6 +125,7 @@ class Learner(BaseLearner):
 
     def _train(self, train_loader, test_loader):
         self._network.backbone.to(self._device)
+        log_run_info(self.args, self._network.backbone, self._cur_task)
 
         # ========== 性能统计：训练阶段 ==========
         torch.cuda.reset_peak_memory_stats(self._device)
@@ -154,6 +159,9 @@ class Learner(BaseLearner):
             self._compute_mean(self._network)
             if self._cur_task > 0:
                 self.classifer_align(self._network)
+
+        if self.args.get("log_ncm", False):
+            self._ncm_diagnostic()
 
         train_end_time = time.time()
         total_train_time = train_end_time - train_start_time
@@ -561,6 +569,14 @@ class Learner(BaseLearner):
                             alpha, outputs['utility_logits'][:, :, :self._total_classes],
                             targets, self.utility_temperature
                         )
+                        diag = utility_sample_diagnostics(
+                            utility, outputs['utility_logits'][:, :, :self._total_classes], targets
+                        )
+                        utility_max_sum += diag['target_max_sum']
+                        utility_entropy_sum += diag['target_entropy_sum']
+                        utility_gap_sum += diag['ce_gap_sum']
+                        counts = torch.tensor(diag['target_selection_counts'])
+                        utility_selection_counts = counts if utility_selection_counts is None else utility_selection_counts + counts
                         batch_utility = utility.sum(dim=0)
                         utility_sum = batch_utility if utility_sum is None else utility_sum + batch_utility
                         utility_count += utility.shape[0]
@@ -895,6 +911,40 @@ class Learner(BaseLearner):
         return np.concatenate(y_pred), np.concatenate(y_true)
     
     @torch.no_grad()
+    def _ncm_diagnostic(self):
+        """Classifier-free feature-quality metric (nearest class mean, test-time pipeline).
+
+        DIAGNOSTIC ONLY: prototypes of all seen classes are recomputed from their
+        training images, which a strict class-incremental method may not revisit.
+        It isolates adapter/feature quality from classifier calibration.
+        """
+        net = self._network
+        net.eval()
+
+        def feats(source, mode):
+            ds = self.data_manager.get_dataset(np.arange(0, self._total_classes), source=source, mode=mode)
+            loader = DataLoader(ds, batch_size=self.batch_size * 3, shuffle=False, num_workers=self.num_workers)
+            xs, ys = [], []
+            for _, inputs, targets in loader:
+                xs.append(net(inputs.to(self._device), test=True)["features"].float().cpu())
+                ys.append(targets)
+            return torch.cat(xs), torch.cat(ys)
+
+        train_x, train_y = feats("train", "test")
+        test_x, test_y = feats("test", "test")
+        means = torch.stack([train_x[train_y == c].mean(0) for c in range(self._total_classes)])
+        pred = torch.cdist(test_x, means).argmin(1)
+        correct = pred == test_y
+        old = test_y < self._known_classes
+        result = {"ncm_acc": 100.0 * correct.float().mean().item()}
+        if old.any():
+            result["ncm_old"] = 100.0 * correct[old].float().mean().item()
+        if (~old).any():
+            result["ncm_new"] = 100.0 * correct[~old].float().mean().item()
+        logging.info("NCM_DIAG task {}: {}".format(self._cur_task, {k: round(v, 3) for k, v in result.items()}))
+        return result
+
+    @torch.no_grad()
     def _compute_mean(self, model):
         model.eval()
         for class_idx in range(self._known_classes, self._total_classes):
@@ -910,7 +960,9 @@ class Learner(BaseLearner):
 
             vectors = []
             for _, _inputs, _targets in idx_loader:
-                _vectors = model(_inputs.to(self._device), test=False)["features"]
+                # ca_stats_consistent=True: use the exact test-time pipeline (trained adapters only,
+                # no freshly created identity adapter). Default False preserves earlier results.
+                _vectors = model(_inputs.to(self._device), test=self.ca_stats_consistent)["features"]
 
                 # 检查特征是否有效
                 if torch.isnan(_vectors).any() or torch.isinf(_vectors).any():

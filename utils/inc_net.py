@@ -50,6 +50,9 @@ def get_backbone(args, pretrained=False):
                 quanta_scale=args.get("quanta_scale", 1.0),
                 quanta_layernorm_option=args.get("quanta_layernorm_option", "none"),
                 quanta_init_std=args.get("quanta_init_std", 0.02),
+                quanta_nonlinearity=args.get("quanta_nonlinearity", "none"),
+                quanta_input_gate=args.get("quanta_input_gate", False),
+                adapter_warm_start=args.get("adapter_warm_start", "none"),
                 inference_routing=args.get("inference_routing", "weighted_fusion"),
                 pretrained_checkpoint=(
                     args.get("pretrained_checkpoint")

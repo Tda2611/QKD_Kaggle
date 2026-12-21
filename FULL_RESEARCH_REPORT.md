@@ -1,5 +1,17 @@
 # Báo cáo nghiên cứu: QKD + QuanTA Adapter + Quantum Task Routing
 
+> **CẢNH BÁO NHÃN ADAPTER (2026-12-21) — chưa xác nhận bằng log.**
+> Trong mọi commit trước `Fix adapter_type propagation into QuanTA backbone`, `utils/inc_net.py`
+> không chuyển `adapter_type`/`quanta_*` vào backbone. Với code đó, config `adapter_type: "quanta"`
+> dựng adapter **bottleneck** (1.189.632 tham số/task), không phải QuanTA (270.336). Đã tái lập bằng cách
+> dựng backbone từ config cũ trên code cũ.
+> Bằng chứng gián tiếp: (a) Q0/Q1/Q4 trùng nhau đến 2 chữ số; (b) QuanTA uniform không alignment
+> 91.127% gần trùng bottleneck uniform của repo tham chiếu (91.134%, 3 seed), khác xa QuanTA tham chiếu (92.687%).
+> **Chưa có log Kaggle nào trong repo** để đọc `Trainable params`. Cho tới khi đối chiếu log, mọi kết quả
+> gắn nhãn "QuanTA" của repo này (bảng bên dưới và mục "Historical / mislabeled results") phải được coi là
+> **nghi là bottleneck** và **không dùng để chứng minh QuanTA**. Kết luận về classifier alignment và routing
+> không phụ thuộc loại adapter nên giữ nguyên. Không xóa dữ liệu nào.
+
 ## 1. Tóm tắt dễ hiểu
 
 Mục tiêu của dự án là huấn luyện một mô hình nhận dạng chim theo từng giai đoạn. Ban đầu mô hình học 20 loài chim, sau đó tiếp tục học thêm 20 loài mới ở mỗi task.
@@ -536,3 +548,21 @@ Forgetting: giảm 0.170 điểm phần trăm
 Khi tắt classifier alignment, accuracy giảm xuống khoảng 92% và forgetting tăng lên 7–8% ở cả ba mức lambda. Điều này cho thấy classifier alignment vẫn là nguồn đóng góp chính của kết quả hiện tại.
 
 Routing accuracy cuối vẫn gần mức ngẫu nhiên của 3 task là 33.33%. Vì vậy supervised routing có tác động đến quá trình train nhưng chưa chứng minh được một quantum routing gain độc lập. Kết quả tốt nhất nên được báo cáo là kết quả của toàn bộ framework, không nên quy toàn bộ cải thiện cho quantum router.
+
+
+## 18. Historical / mislabeled results (nghi là bottleneck, chưa xác nhận bằng log)
+
+Các kết quả sau được chạy từ code chưa forward `adapter_type`. Giữ nguyên số liệu, chỉ đổi cách diễn giải:
+
+| Kết quả | Nhãn cũ | Nhãn đúng cho tới khi có log |
+|---|---|---|
+| Q0/Q1/Q4, 96.50% / 1.54% | QuanTA + alignment | Nghi: bottleneck + alignment |
+| Q5/Q6, 91.127% và 91.087% | QuanTA, không alignment | Nghi: bottleneck, không alignment |
+| Sáu lần chạy λ_route (96.403–96.473 có alignment; 92.080–92.353 không) | QuanTA + functional + supervised routing | Nghi: bottleneck + supervised routing (lưu ý: `TaskRepresentationBank.encode_adapters` âm thầm rơi về SVD khi adapter không có `task_signature`, nên chế độ `functional` trên bottleneck thực chất là SVD) |
+| Functional quantum + alignment 96.403% | QuanTA | Nghi: bottleneck |
+
+Không bị ảnh hưởng: kết quả bottleneck gốc (92.557% trên 10 task), oracle/utility diagnostics (đã dùng bottleneck),
+và các số của repo tham chiếu `_qkd_ta_reference/` (code của repo đó có forward `adapter_type`).
+
+Cách xác nhận: mở log Kaggle cũ, tìm `Trainable params`/`model training parameters`. ≈1.19M => bottleneck; ≈270k => QuanTA thật.
+Từ bản sửa, mỗi task ghi dòng `[RUN_INFO]` gồm adapter_class, số tham số, config, git commit, seed, và run sẽ dừng nếu config và model không khớp.

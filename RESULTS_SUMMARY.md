@@ -1,5 +1,17 @@
 # QKD / QuanTA Experiment Results
 
+> **CẢNH BÁO NHÃN ADAPTER (2026-12-21) — chưa xác nhận bằng log.**
+> Trong mọi commit trước `Fix adapter_type propagation into QuanTA backbone`, `utils/inc_net.py`
+> không chuyển `adapter_type`/`quanta_*` vào backbone. Với code đó, config `adapter_type: "quanta"`
+> dựng adapter **bottleneck** (1.189.632 tham số/task), không phải QuanTA (270.336). Đã tái lập bằng cách
+> dựng backbone từ config cũ trên code cũ.
+> Bằng chứng gián tiếp: (a) Q0/Q1/Q4 trùng nhau đến 2 chữ số; (b) QuanTA uniform không alignment
+> 91.127% gần trùng bottleneck uniform của repo tham chiếu (91.134%, 3 seed), khác xa QuanTA tham chiếu (92.687%).
+> **Chưa có log Kaggle nào trong repo** để đọc `Trainable params`. Cho tới khi đối chiếu log, mọi kết quả
+> gắn nhãn "QuanTA" của repo này (bảng bên dưới và mục "Historical / mislabeled results") phải được coi là
+> **nghi là bottleneck** và **không dùng để chứng minh QuanTA**. Kết luận về classifier alignment và routing
+> không phụ thuộc loại adapter nên giữ nguyên. Không xóa dữ liệu nào.
+
 Dataset: CUB-200-2011, ViT-B/16 IN21K, seed 1993 unless noted otherwise.
 The 3-task runs use 20 initial classes and increments of 20 classes.
 

@@ -102,8 +102,19 @@ class QuanTAAdapter(nn.Module):
         scale: float | str = 1.0,
         layernorm_option: str = "none",
         init_std: float = 0.02,
+        nonlinearity: str = "none",
+        input_gate: bool = False,
     ) -> None:
         super().__init__()
+        if nonlinearity not in {"none", "gelu", "tanh"}:
+            raise ValueError(f"unknown nonlinearity: {nonlinearity}")
+        self.nonlinearity = nonlinearity
+        # Per-token gate g(x)=2*sigmoid(w.x+b); w=b=0 at init so g==1 and the
+        # adapter starts as the plain operator.
+        self.input_gate = nn.Linear(int(hidden_dim), 1) if input_gate else None
+        if self.input_gate is not None:
+            nn.init.zeros_(self.input_gate.weight)
+            nn.init.zeros_(self.input_gate.bias)
         self.hidden_dim = int(hidden_dim)
         self.tensor_dims = tuple(int(dim) for dim in tensor_dims)
         self.gate_pairs = tuple(tuple(int(axis) for axis in pair) for pair in gate_pairs)
@@ -144,8 +155,13 @@ class QuanTAAdapter(nn.Module):
                 f"expected last dimension {self.hidden_dim}, got {original_shape[-1]}"
             )
         output = x.reshape(*original_shape[:-1], *self.tensor_dims)
-        for gate in self.gates:
+        last = len(self.gates) - 1
+        for index, gate in enumerate(self.gates):
             output = gate.apply(output, reference=reference)
+            if index < last and self.nonlinearity != "none":
+                # Same activation on the trainable and reference paths, so the
+                # update is still exactly zero at initialisation.
+                output = F.gelu(output) if self.nonlinearity == "gelu" else torch.tanh(output)
         return output.reshape(original_shape)
 
     def adapter_update(self, x: torch.Tensor) -> torch.Tensor:
@@ -162,6 +178,8 @@ class QuanTAAdapter(nn.Module):
         residual = x if residual is None else residual
         operator_input = self.layer_norm(x) if self.layernorm_option == "in" else x
         update = self.adapter_update(operator_input)
+        if self.input_gate is not None:
+            update = update * (2.0 * torch.sigmoid(self.input_gate(operator_input)))
         update = F.dropout(update, p=self.dropout, training=self.training)
         update = update * self.scale
         if self.layernorm_option == "out":

@@ -1,0 +1,105 @@
+"""Generate the stage-1 (3-task screening) and stage-2 (10-task) config matrix.
+
+Usage:  python tools/gen_screen_configs.py            # writes stage-1 configs to exps/cub
+        python tools/gen_screen_configs.py --stage2 NAME1 [NAME2] [--seeds 1993 1994 1995]
+
+All configs derive from exps/cub/quanta_supervised_route_lambda05_3task.json so that
+dataset split, backbone, epochs, batch size and checkpoint stay identical.
+"""
+import argparse
+import json
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EXPS = os.path.join(ROOT, "exps", "cub")
+BASE = os.path.join(EXPS, "quanta_supervised_route_lambda05_3task.json")
+
+
+def variant(name, **over):
+    return name, over
+
+
+Q = dict(routing_controller="quantum")
+U = dict(routing_controller="uniform")
+NO_CA = dict(classifier_alignment=False)
+CA = dict(classifier_alignment=True)
+BOTTLE = dict(adapter_type="bottleneck", task_representation_mode="svd")
+
+STAGE1 = [
+    # lambda_route=0 controls, same code path as the supervised runs (functional representation)
+    variant("quanta_functional_quantum_lambda0_noalign_3task", lambda_route=0.0, **Q, **NO_CA),
+    variant("quanta_functional_uniform_noalign_3task", lambda_route=0.0, **U, **NO_CA),
+    # no-alignment supervised routing (previously reported only in Markdown)
+    variant("supervised_route_lambda02_no_alignment_3task", lambda_route=0.2, **Q, **NO_CA),
+    variant("supervised_route_lambda05_no_alignment_3task", lambda_route=0.5, **Q, **NO_CA),
+    variant("supervised_route_lambda10_no_alignment_3task", lambda_route=1.0, **Q, **NO_CA),
+    # same-code bottleneck controls (uniform router, SVD representation)
+    variant("bottleneck_uniform_align_3task", lambda_route=0.0, **U, **CA, **BOTTLE),
+    variant("bottleneck_uniform_noalign_3task", lambda_route=0.0, **U, **NO_CA, **BOTTLE),
+    # ca_stats_consistent diagnostics (test-time pipeline for CA statistics)
+    variant("quanta_uniform_align_castats_3task", lambda_route=0.0, ca_stats_consistent=True, **U, **CA),
+    variant("quanta_quantum_lambda05_align_castats_3task", lambda_route=0.5, ca_stats_consistent=True, **Q, **CA),
+]
+
+
+# Adapter-design screening: uniform router, no classifier alignment, NCM diagnostic on.
+# (Routing is out of scope here; the point is feature/adapter quality.)
+ADAPTER_BASE = dict(lambda_route=0.0, routing_controller="uniform", classifier_alignment=False,
+                    log_ncm=True, adapter_type="quanta")
+ADAPTER_VARIANTS = [
+    ("base", {}),
+    ("gelu", dict(quanta_nonlinearity="gelu")),
+    ("gate", dict(quanta_input_gate=True)),
+    ("warm", dict(adapter_warm_start="previous")),
+]
+# Further variants (learnable scale, layernorm-in, dims 4x16x12, combinations) are deferred
+# until single-factor results exist; add them here when GPU budget allows.
+
+
+def write(name, cfg):
+    cfg = dict(cfg)
+    cfg["prefix"] = name
+    path = os.path.join(EXPS, name + ".json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, indent=2)
+        f.write("\n")
+    return path
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--adapter", action="store_true", help="write the adapter-design screening configs")
+    ap.add_argument("--stage2", nargs="*", help="existing config names (without .json) to expand to 10 tasks")
+    ap.add_argument("--seeds", nargs="*", type=int, default=[1993, 1994, 1995])
+    a = ap.parse_args()
+    if a.stage2 is not None:
+        if not 1 <= len(a.stage2) <= 2:
+            raise SystemExit("stage 2 allows at most 2 configurations")
+        for name in a.stage2:
+            with open(os.path.join(EXPS, name + ".json"), encoding="utf-8") as f:
+                cfg = json.load(f)
+            cfg.pop("max_tasks_to_run", None)
+            for seed in a.seeds:
+                cfg["seed"] = [seed]
+                print(write(f"{name.replace('_3task', '')}_10task_s{seed}", cfg))
+        return
+    with open(BASE, encoding="utf-8") as f:
+        base = json.load(f)
+    if a.adapter:
+        for tag, over in ADAPTER_VARIANTS:
+            cfg = dict(base)
+            cfg.update(ADAPTER_BASE)
+            cfg.update(over)
+            print(write(f"adp_{tag}_3task", cfg))
+        cfg = dict(base)
+        cfg.update(ADAPTER_BASE, adapter_type="bottleneck", task_representation_mode="svd")
+        print(write("adp_bottleneck_3task", cfg))
+        return
+    for name, over in STAGE1:
+        cfg = dict(base)
+        cfg.update(over)
+        print(write(name, cfg))
+
+
+if __name__ == "__main__":
+    main()

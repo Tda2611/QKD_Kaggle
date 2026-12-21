@@ -1,0 +1,301 @@
+{
+  "config": {
+    "prefix": "qkd_utility_3task",
+    "dataset": "cub",
+    "memory_size": 0,
+    "memory_per_class": 0,
+    "fixed_memory": false,
+    "shuffle": true,
+    "init_cls": 20,
+    "increment": 20,
+    "model_name": "quan_adapter",
+    "method_variant": "paper_qkd",
+    "backbone_type": "vit_base_patch16_224_in21k_quan_adapter",
+    "device": [
+      "cuda:0"
+    ],
+    "seed": 1993,
+    "epochs": 20,
+    "init_lr": 0.05,
+    "batch_size": 32,
+    "weight_decay": 0.0005,
+    "min_lr": 0,
+    "optimizer": "sgd",
+    "scheduler": "cosine",
+    "init_milestones": [
+      10
+    ],
+    "init_lr_decay": 0.1,
+    "pretrained": true,
+    "drop": 0.0,
+    "drop_path": 0.0,
+    "ffn_num": 64,
+    "n_qubits": 3,
+    "quantum_layers": 3,
+    "svd_dim": 12,
+    "lambda_kd": 1.0,
+    "lambda_sparse": 0.05,
+    "lambda_utility": 1.0,
+    "utility_temperature": 1.0,
+    "qgtm_temperature": 1.0,
+    "kd_temperature": 1.0,
+    "sparsity_mode": "paper_exact",
+    "routing_controller": "quantum",
+    "training_routing": "include_current_fused",
+    "inference_routing": "weighted_fusion",
+    "classifier_alignment": false,
+    "max_tasks_to_run": 3,
+    "benchmark_inference": false,
+    "quantum_epochs": 10,
+    "crct_epochs": 30,
+    "ca_lr": 0.005,
+    "ca_storage_efficient_method": "covariance",
+    "ca_storage_efficient_method_choices": [
+      "covariance",
+      "multi-centroid",
+      "variance"
+    ],
+    "n_centroids": 10,
+    "print_forget": true,
+    "nb_classes": 200,
+    "nb_tasks": 3
+  },
+  "checkpoint": "/kaggle/input/datasets/thunvng/vit-base-patch16-224-in21k/model.safetensors",
+  "ridge": 0.01,
+  "temperature": 1.0,
+  "training_router": "quantum",
+  "stages": [
+    {
+      "uniform": {
+        "top1": 97.13322091062395,
+        "routing_accuracy": null,
+        "confusion": null,
+        "mean_alpha": [
+          1.0
+        ],
+        "count": 593,
+        "mean_entropy_nats": 0.0,
+        "mean_max_alpha": 1.0,
+        "fusion_prediction_changed_vs_uniform_pct": 0.0,
+        "argmax_top1": null,
+        "argmax_prediction_changed_vs_fusion_pct": null
+      },
+      "quantum": {
+        "top1": 97.13322091062395,
+        "routing_accuracy": 100.0,
+        "confusion": [
+          [
+            593
+          ]
+        ],
+        "mean_alpha": [
+          1.0
+        ],
+        "count": 593,
+        "mean_entropy_nats": 0.0,
+        "mean_max_alpha": 1.0,
+        "fusion_prediction_changed_vs_uniform_pct": 0.0,
+        "argmax_top1": 97.13322091062395,
+        "argmax_prediction_changed_vs_fusion_pct": 0.0
+      },
+      "mahalanobis": {
+        "top1": 97.13322091062395,
+        "routing_accuracy": 100.0,
+        "confusion": [
+          [
+            593
+          ]
+        ],
+        "mean_alpha": [
+          1.0
+        ],
+        "count": 593,
+        "mean_entropy_nats": 0.0,
+        "mean_max_alpha": 1.0,
+        "fusion_prediction_changed_vs_uniform_pct": 0.0,
+        "argmax_top1": 97.13322091062395,
+        "argmax_prediction_changed_vs_fusion_pct": 0.0
+      },
+      "oracle_diagnostic": {
+        "uses_test_labels": true,
+        "min_ce_adapter_top1": 97.13322091062395,
+        "any_adapter_correct_top1": 97.13322091062395,
+        "min_ce_mean": 0.13428062442328914,
+        "selection_counts": [
+          593
+        ],
+        "count": 593
+      }
+    },
+    {
+      "uniform": {
+        "top1": 92.40837696335079,
+        "routing_accuracy": null,
+        "confusion": null,
+        "mean_alpha": [
+          0.5,
+          0.5
+        ],
+        "count": 1146,
+        "mean_entropy_nats": 0.6931471832967762,
+        "mean_max_alpha": 0.5,
+        "fusion_prediction_changed_vs_uniform_pct": 0.0,
+        "argmax_top1": null,
+        "argmax_prediction_changed_vs_fusion_pct": null
+      },
+      "quantum": {
+        "top1": 92.40837696335079,
+        "routing_accuracy": 46.33507853403141,
+        "confusion": [
+          [
+            158,
+            435
+          ],
+          [
+            180,
+            373
+          ]
+        ],
+        "mean_alpha": [
+          0.4982024953419417,
+          0.5017975071545879
+        ],
+        "count": 1146,
+        "mean_entropy_nats": 0.6930991317589246,
+        "mean_max_alpha": 0.5031936355910376,
+        "fusion_prediction_changed_vs_uniform_pct": 0.0,
+        "argmax_top1": 92.23385689354276,
+        "argmax_prediction_changed_vs_fusion_pct": 0.17452006980802792
+      },
+      "mahalanobis": {
+        "top1": 92.40837696335079,
+        "routing_accuracy": 85.77661431064573,
+        "confusion": [
+          [
+            539,
+            54
+          ],
+          [
+            109,
+            444
+          ]
+        ],
+        "mean_alpha": [
+          0.5066418115173127,
+          0.4933581784965688
+        ],
+        "count": 1146,
+        "mean_entropy_nats": 0.6909249207528266,
+        "mean_max_alpha": 0.5292021400225309,
+        "fusion_prediction_changed_vs_uniform_pct": 0.0,
+        "argmax_top1": 92.32111692844677,
+        "argmax_prediction_changed_vs_fusion_pct": 0.08726003490401396
+      },
+      "oracle_diagnostic": {
+        "uses_test_labels": true,
+        "min_ce_adapter_top1": 92.75741710296684,
+        "any_adapter_correct_top1": 92.75741710296684,
+        "min_ce_mean": 0.26448595797603247,
+        "selection_counts": [
+          576,
+          570
+        ],
+        "count": 1146
+      }
+    },
+    {
+      "uniform": {
+        "top1": 87.63913298183948,
+        "routing_accuracy": null,
+        "confusion": null,
+        "mean_alpha": [
+          0.3333333136397073,
+          0.3333333136397073,
+          0.3333333136397073
+        ],
+        "count": 1707,
+        "mean_entropy_nats": 1.0986123087815394,
+        "mean_max_alpha": 0.33333334324998193,
+        "fusion_prediction_changed_vs_uniform_pct": 0.0,
+        "argmax_top1": null,
+        "argmax_prediction_changed_vs_fusion_pct": null
+      },
+      "quantum": {
+        "top1": 87.63913298183948,
+        "routing_accuracy": 31.693028705330992,
+        "confusion": [
+          [
+            62,
+            365,
+            166
+          ],
+          [
+            81,
+            345,
+            127
+          ],
+          [
+            106,
+            321,
+            134
+          ]
+        ],
+        "mean_alpha": [
+          0.3328840590109934,
+          0.33418440679115513,
+          0.3329315314044293
+        ],
+        "count": 1707,
+        "mean_entropy_nats": 1.0985864953262874,
+        "mean_max_alpha": 0.33537355136927205,
+        "fusion_prediction_changed_vs_uniform_pct": 0.0,
+        "argmax_top1": 87.69771528998243,
+        "argmax_prediction_changed_vs_fusion_pct": 0.6444053895723492
+      },
+      "mahalanobis": {
+        "top1": 87.63913298183948,
+        "routing_accuracy": 65.78793204452255,
+        "confusion": [
+          [
+            314,
+            38,
+            241
+          ],
+          [
+            57,
+            257,
+            239
+          ],
+          [
+            7,
+            2,
+            552
+          ]
+        ],
+        "mean_alpha": [
+          0.3284606919626639,
+          0.3186093619781834,
+          0.35292994941125927
+        ],
+        "count": 1707,
+        "mean_entropy_nats": 1.0957597778356067,
+        "mean_max_alpha": 0.36104177227478385,
+        "fusion_prediction_changed_vs_uniform_pct": 0.0,
+        "argmax_top1": 87.75629759812537,
+        "argmax_prediction_changed_vs_fusion_pct": 0.5858230814294083
+      },
+      "oracle_diagnostic": {
+        "uses_test_labels": true,
+        "min_ce_adapter_top1": 88.45928529584066,
+        "any_adapter_correct_top1": 88.45928529584066,
+        "min_ce_mean": 0.3908811146688037,
+        "selection_counts": [
+          698,
+          790,
+          219
+        ],
+        "count": 1707
+      }
+    }
+  ]
+}

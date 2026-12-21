@@ -816,6 +816,8 @@ class VisionTransformer(nn.Module):
                     scale=config.get('quanta_scale', 1.0),
                     layernorm_option=config.get('quanta_layernorm_option', 'none'),
                     init_std=config.get('quanta_init_std', 0.02),
+                    nonlinearity=config.get('quanta_nonlinearity', 'none'),
+                    input_gate=bool(config.get('quanta_input_gate', False)),
                 ).to(self._device)
             else:
                 adapter = Adapter(self.config, dropout=0.1, bottleneck=config.ffn_num,
@@ -823,6 +825,13 @@ class VisionTransformer(nn.Module):
                                   adapter_scalar=config.ffn_adapter_scalar,
                                   adapter_layernorm_option=config.ffn_adapter_layernorm_option).to(self._device)
             self.cur_adapter.append(adapter)
+        warm_start = config.get('adapter_warm_start', 'none')
+        if warm_start not in ('none', 'previous'):
+            raise ValueError(f'unknown adapter_warm_start: {warm_start}')
+        if warm_start == 'previous' and len(self.adapter_list) > 0:
+            # Start the new task's adapter from the previous task's learned
+            # operator (including its reference), instead of from identity.
+            self.cur_adapter.load_state_dict(self.adapter_list[-1].state_dict())
         self.cur_adapter.requires_grad_(True)
 
 
