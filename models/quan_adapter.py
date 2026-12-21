@@ -604,6 +604,12 @@ class Learner(BaseLearner):
                     + self.lambda_route * loss_route
                     + self.lambda_adapter_robust * loss_adapter_robust
                 )
+                if not torch.isfinite(loss):
+                    raise RuntimeError(
+                        f"Non-finite loss at task {self._cur_task}, epoch {epoch + 1}, step {i}: "
+                        f"CE={loss_ce.item()}, KD={loss_kd.item()}. Training diverged; aborting "
+                        f"(check learning rate / adapter scale)."
+                    )
                 torch.cuda.synchronize(self._device)
                 t3 = time.time()
                 epoch_component_times['loss_computation'] += (t3 - t2)

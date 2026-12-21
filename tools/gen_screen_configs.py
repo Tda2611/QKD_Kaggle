@@ -45,7 +45,8 @@ STAGE1 = [
 # Adapter-design screening: uniform router, no classifier alignment, NCM diagnostic on.
 # (Routing is out of scope here; the point is feature/adapter quality.)
 ADAPTER_BASE = dict(lambda_route=0.0, routing_controller="uniform", classifier_alignment=False,
-                    log_ncm=True, adapter_type="quanta")
+                    log_ncm=True, adapter_type="quanta",
+                    quanta_scale=0.1)
 ADAPTER_VARIANTS = [
     ("base", {}),
     ("gelu", dict(quanta_nonlinearity="gelu")),

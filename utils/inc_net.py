@@ -47,7 +47,9 @@ def get_backbone(args, pretrained=False):
                 quanta_tensor_dims=args.get("quanta_tensor_dims", [8, 8, 12]),
                 quanta_gate_pairs=args.get("quanta_gate_pairs", [[0, 1], [1, 2], [0, 2]]),
                 quanta_dropout=args.get("quanta_dropout", 0.1),
-                quanta_scale=args.get("quanta_scale", 1.0),
+                # 0.1 matches the reference Q-KD-TA pipeline (scale=ffn_adapter_scalar="0.1"). With 1.0 and
+                # lr=0.05 the QuanTA update is 10x larger and training diverged (loss -> nan).
+                quanta_scale=args.get("quanta_scale", 0.1),
                 quanta_layernorm_option=args.get("quanta_layernorm_option", "none"),
                 quanta_init_std=args.get("quanta_init_std", 0.02),
                 quanta_nonlinearity=args.get("quanta_nonlinearity", "none"),

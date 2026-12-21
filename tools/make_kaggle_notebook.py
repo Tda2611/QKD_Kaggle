@@ -164,13 +164,15 @@ print("Code kiem tra OK")
 
     add("CELL 8B — Xác nhận smoke test", f'''
 %cd {out}/{folder}
-import glob, json, os, re, torch
+import glob, json, math, os, re, torch
 
 SMOKE_PREFIX = json.load(open(SMOKE))["prefix"]
 logs = sorted(glob.glob(f"logs/**/{{SMOKE_PREFIX}}_*.log", recursive=True), key=os.path.getmtime)
 assert logs, "khong co log smoke"
 text = open(logs[-1], encoding="utf-8", errors="replace").read()
 infos = [json.loads(m) for m in re.findall(r"\\[RUN_INFO\\] (\\{{.*\\}})", text)]
+ce0 = [float(v) for v in re.findall(r"Task 0, Epoch \d+/\d+ => Loss ([\d\.naif+-]+)", text)]
+print("Task 0 loss:", ce0, "(ln20 = 3.0 la muc doan ngau nhien; phai < 5 va huu han)")
 checks = {{
     "cuda": torch.cuda.is_available(),
     "dataset_loaded": "Learning on 0-20" in text,
@@ -180,6 +182,7 @@ checks = {{
     "adapter_class": bool(infos) and infos[-1]["adapter_class"] == "{cls}",
     "trainable_params_logged": bool(infos) and infos[-1]["trainable_params"] > 0,
     "one_epoch_done": "Epoch 1/1" in text,
+    "loss_finite_and_sane": bool(ce0) and all(math.isfinite(v) and v < 5.0 for v in ce0),
 }}
 for k, v in checks.items():
     print(("OK   " if v else "FAIL ") + k)

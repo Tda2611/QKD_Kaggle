@@ -26,6 +26,10 @@ class AdapterTypePropagationTests(unittest.TestCase):
         self.assertIsInstance(net.cur_adapter[0], QuanTAAdapter)
         self.assertEqual(sum(p.numel() for p in net.cur_adapter.parameters()), 270336)
 
+    def test_default_quanta_scale_matches_reference(self):
+        net = self.build("quanta")
+        self.assertEqual(net.cur_adapter[0].scale, 0.1)
+
     def test_bottleneck_config_still_builds_bottleneck(self):
         net = self.build("bottleneck")
         self.assertNotIsInstance(net.cur_adapter[0], QuanTAAdapter)

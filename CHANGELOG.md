@@ -13,3 +13,12 @@
   log-to-JSON tool, `.gitignore` entries.
 - **Known hazard** `TaskRepresentationBank` silently falls back to SVD when adapters lack `task_signature`
   (e.g. functional mode with bottleneck).
+
+## 2026-12-21 (Kaggle confirmation run at d733614)
+- `adp_base_3task` confirmed the QuanTA adapter is now instantiated (`QuanTAAdapter`, 270,336 params/task,
+  RUN_INFO ok) but **training diverged**: task-0 train accuracy at chance (3.2%, CE = ln 20), NCM at chance,
+  loss `nan` from task 1. The smoke test passed anyway because it did not check loss/accuracy.
+  This run is **invalid for any accuracy conclusion**; its log is kept as a negative result.
+- Probable cause: `quanta_scale` defaulted to 1.0, while the reference Q-KD-TA pipeline uses
+  `scale = ffn_adapter_scalar = 0.1` (same lr 0.05). Default changed to 0.1; hypothesis, to be confirmed by rerun.
+- Added a hard stop on non-finite loss and a loss-sanity check (finite, < 5) to the Kaggle smoke test.

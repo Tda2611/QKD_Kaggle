@@ -81,5 +81,6 @@
   ],
   "n_centroids": 10,
   "print_forget": true,
-  "log_ncm": true
+  "log_ncm": true,
+  "quanta_scale": 0.1
 }
