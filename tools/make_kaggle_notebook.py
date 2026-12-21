@@ -86,7 +86,10 @@ from backbone.vit_quan_adapter import _load_checkpoint_state
 state = _load_checkpoint_state(QKD_WEIGHTS)
 need = ["patch_embed.proj.weight", "blocks.0.attn.qkv.weight", "blocks.11.attn.qkv.weight"]
 missing = [k for k in need if k not in state]
-assert not missing, f"checkpoint khong phai ViT-B/16 timm: thieu {{missing}}"
+if missing:
+    print("Thieu key:", missing)
+    print("10 key dau cua checkpoint:", list(state)[:10])
+assert not missing, "checkpoint khong co key kieu timm (patch_embed.proj..., blocks.N.attn.qkv...); gui 10 key o tren cho nguoi phu trach"
 CKPT_KEYS_OK = True
 print("Checkpoint doc duoc, so tensor:", len(state))
 ''')
