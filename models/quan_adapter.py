@@ -1012,6 +1012,7 @@ class Learner(BaseLearner):
                 bb.merge_override = None
                 if orig_ctrl is not None:
                     bb.routing_controller = orig_ctrl
+        results["_trained_with_routing_controller"] = orig_ctrl
         logging.info("MODE_EVAL task {}: {}".format(self._cur_task, _json.dumps(results)))
         return results
 

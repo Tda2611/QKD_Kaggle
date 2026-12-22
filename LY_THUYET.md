@@ -255,3 +255,8 @@ GlobalNorm của NoTA giới hạn độ lớn tổng cập nhật trong không 
 | Dùng trung bình của logit tối đa | Chọn nhầm phụ thuộc phân phối theo mẫu, không chỉ trung bình |
 | Chưa có số liệu logit cho ImageNet-A | Chỉ kiểm được trên CUB (đêm 4 không bật chẩn đoán logit) |
 | G1 giả định đầu tuyến tính và CE | Không áp dụng cho đầu cosine hay chuẩn hóa |
+
+### 11.7 Lưu ý về bộ định tuyến
+
+Mọi run adapter từ đêm 1 đến đêm 6 dùng `routing_controller: uniform`, nên QGTM chưa từng được huấn luyện và trường `routing_accuracy` (34.74, 36.23) trong summary không đo bộ định tuyến lượng tử (trọng số đều luôn chọn task 0). Các phát biểu về router trong mục này và mục 8 (giả thuyết F) chưa có bằng chứng từ các run đó; run `ina_base_quantum_modeeval_5task` của đêm 7 là phép đo đầu tiên với router được huấn luyện thật.
+

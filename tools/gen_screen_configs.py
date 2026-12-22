@@ -114,12 +114,15 @@ def main():
     if a.night7:
         out_dir = os.path.join(ROOT, "exps", "ina")
         os.makedirs(out_dir, exist_ok=True)
-        for kind in ("base", "base_align_castats"):
+        # NOTE: every earlier adapter run used routing_controller=uniform (QGTM never trained).
+        # base_quantum trains the real QGTM router so that `router_T` in MODE_EVAL is a genuine router.
+        for kind, src_kind, extra in (("base_quantum", "base", {"routing_controller": "quantum"}),
+                                      ("base", "base", {}), ("base_align_castats", "base_align_castats", {})):
             for src_suffix, name_suffix, over in (("3task", "5task", {"max_tasks_to_run": 5}), ("smoke", "smoke", {})):
-                with open(os.path.join(EXPS, f"adp_{kind}_{src_suffix}.json"), encoding="utf-8") as fh:
+                with open(os.path.join(EXPS, f"adp_{src_kind}_{src_suffix}.json"), encoding="utf-8") as fh:
                     cfg = json.load(fh)
                 name = f"ina_{kind}_modeeval_{name_suffix}"
-                cfg.update(prefix=name, dataset="imageneta", log_mode_eval=True, **over)
+                cfg.update(prefix=name, dataset="imageneta", log_mode_eval=True, **extra, **over)
                 path = os.path.join(out_dir, name + ".json")
                 with open(path, "w", encoding="utf-8") as f:
                     json.dump(cfg, f, indent=2)

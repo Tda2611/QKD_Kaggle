@@ -26,6 +26,9 @@ def main():
             print(f"-- task {t}")
             print(f"{'rule':16} {'head':>7} {'old':>7} {'new':>7} | {'NCM':>7} {'old':>7} {'new':>7}")
             for mode, r in modes.items():
+                if mode.startswith("_"):
+                    print(f"({mode} = {r})")
+                    continue
                 if "error" in r:
                     print(f"{mode:16} ERROR {r['error']}")
                     continue
