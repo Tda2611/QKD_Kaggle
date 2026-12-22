@@ -18,7 +18,7 @@ Cập nhật: 2026-12-22. Số liệu lấy từ các lần chạy đã xác nh�
 | Ý tưởng | Nén rồi giãn, một cặp ma trận lớn | Chia thành nhiều phép nhỏ dạng tensor |
 | Số tham số mỗi đợt | 1,189,632 | **270,336 (chỉ 22.7%)** |
 
-**Mục tiêu của bạn:** cải tiến adapter QuanTA và chứng minh nó **hiệu quả** (ít tham số hơn mà vẫn tốt).
+**Mục tiêu hiện tại:** đang thăm dò xem có cải tiến adapter QuanTA nào đủ tốt để làm đề tài hay không (ít tham số hơn mà vẫn tốt). Dự án **chưa ở giai đoạn viết bài**, chưa chốt hướng đóng góp.
 
 ---
 
@@ -103,12 +103,12 @@ Ngoài ra còn có **NCM**: một phép đo phụ, đánh giá riêng chất lư
 - Nếu gate giữ được lợi thế qua 3 seed thì chọn gate + alignment. Nếu không thì chọn QuanTA + alignment, và bottleneck + alignment để so.
 
 **Bước 3 — bản đầy đủ 10 đợt × 3 seed (6 lần chạy, khoảng 12 giờ GPU, chia nhiều đêm):**
-- Đây là số liệu chính để đưa vào paper.
+- Chỉ làm khi bước 1 và 2 cho thấy hướng này đáng đầu tư. Nếu không, dừng lại và đổi hướng, không tốn 12 giờ GPU vô ích.
 
 **Bước 4 — bằng chứng hiệu quả:**
 - Bảng tham số, tốc độ, bộ nhớ. Thử gộp trọng số adapter.
 
-**Kịch bản xấu nhất:** nếu QuanTA chỉ ngang bottleneck, bài viết sẽ theo hướng **"ít tham số hơn nhiều mà chất lượng giữ nguyên, ổn định hơn"**, không phải "chính xác hơn".
+**Kịch bản xấu nhất:** nếu QuanTA chỉ ngang bottleneck, hướng còn lại là **"ít tham số hơn nhiều mà chất lượng giữ nguyên, ổn định hơn"**, không phải "chính xác hơn". Hướng đó có đủ sức làm đề tài hay không là việc cần cân nhắc sau khi có kết quả đêm 2, chưa quyết định bây giờ.
 
 ---
 
