@@ -381,8 +381,8 @@ Mục đích của nhóm không alignment là tách riêng đóng góp của Qua
 | Baseline QKD gốc | 92.557% | 3.879% |
 | QuanTA + uniform, không alignment | 91.127% | 5.17% |
 | QuanTA + quantum, không alignment | 91.087% | 5.26% |
-| QuanTA + alignment | **96.50%** | **1.445–1.54%** |
-| Functional quantum + alignment | 96.403% | 2.05% |
+| QuanTA + alignment (⚠ nghi bottleneck) | **96.50%** | **1.445–1.54%** |
+| Functional quantum + alignment (⚠ nghi bottleneck) | 96.403% | 2.05% |
 
 Bản functional quantum có alignment:
 
@@ -564,5 +564,24 @@ Các kết quả sau được chạy từ code chưa forward `adapter_type`. Gi�
 Không bị ảnh hưởng: kết quả bottleneck gốc (92.557% trên 10 task), oracle/utility diagnostics (đã dùng bottleneck),
 và các số của repo tham chiếu `_qkd_ta_reference/` (code của repo đó có forward `adapter_type`).
 
-Cách xác nhận: mở log Kaggle cũ, tìm `Trainable params`/`model training parameters`. ≈1.19M => bottleneck; ≈270k => QuanTA thật.
+Log Kaggle cũ (nếu còn) chỉ có tổng số tham số, nên chỉ là bằng chứng phụ; xem bảng bên dưới.
 Từ bản sửa, mỗi task ghi dòng `[RUN_INFO]` gồm adapter_class, số tham số, config, git commit, seed, và run sẽ dừng nếu config và model không khớp.
+
+### Phân loại trạng thái kết quả (cập nhật theo đánh giá của nhóm)
+
+| Kết quả | Trạng thái |
+|---|---|
+| 96.4–96.5% trước commit `40b0bf0` | Nghi là bottleneck + classifier alignment. Giữ như kết quả lịch sử của pipeline có alignment, **chưa dùng làm bằng chứng cho QuanTA** |
+| 92.1–92.35% không alignment (chạy trước bản sửa) | Chưa đủ để xác nhận là QuanTA |
+| Q-KD-TA reference ≈ 92.687% | Đáng tin hơn: code của repo tham chiếu có forward `adapter_type` |
+| Các lần chạy sau `40b0bf0` | Có thể dùng để xác nhận QuanTA, nhưng **bắt buộc có dòng `[RUN_INFO]`** trong log |
+
+Câu dùng trong báo cáo: "Các kết quả 96.4–96.5% được giữ lại như kết quả lịch sử của pipeline có classifier
+alignment, nhưng chưa được dùng làm bằng chứng cho QuanTA cho đến khi xác nhận `adapter_type` trong log. Do lỗi
+truyền cấu hình, các kết quả này có khả năng thực chất sử dụng bottleneck adapter."
+
+Cách xác nhận: dòng `[RUN_INFO]` là một dòng JSON (không phải nhiều dòng `key=value`), chứa `adapter_class`
+(`QuanTAAdapter` hay `Adapter`) và `adapter_params_current` (270336 hay 1189632). Không dựa vào tổng
+`trainable_params`, vì nó còn gồm head, QGTM và các thành phần khác.
+
+**Bằng chứng mới (night-1, có `[RUN_INFO]`):** bottleneck + alignment 96.57 / 2.06; QuanTA + alignment 96.16–96.34 / 1.80–2.66 (seed 1993). Số cũ 96.50 / 1.54 gần bottleneck hơn, phù hợp giả thuyết gán nhãn sai nhưng chưa phải bằng chứng trực tiếp. Số không alignment cũ 91.1 không khớp cả hai adapter hiện tại. Số hợp lệ: `results/night1_comparison_3task.md`.

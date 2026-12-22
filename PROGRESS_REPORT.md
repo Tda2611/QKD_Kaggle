@@ -1,5 +1,7 @@
 # Báo cáo cập nhật QKD–QuanTA trên CUB-200-2011
 
+> **Cảnh báo (cập nhật 2026-12):** mọi kết quả gắn nhãn "QuanTA" trong file này đến từ trước commit `40b0bf0`, khi `adapter_type` không được truyền vào backbone. Chúng nghi là **bottleneck adapter** và không dùng làm bằng chứng cho QuanTA. Số QuanTA đã xác nhận (có `[RUN_INFO]`): xem `results/night1_comparison_3task.md`.
+
 ## Mục tiêu
 
 Xây dựng class-incremental learning với ViT-B/16-IN21K, QuanTA adapter riêng theo task và quantum task routing. Cấu hình chuẩn: 20 lớp ban đầu, tăng 20 lớp/task, seed 1993, 20 epoch/task, batch size 32, SGD.

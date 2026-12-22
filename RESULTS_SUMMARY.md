@@ -25,13 +25,13 @@ The 3-task runs use 20 initial classes and increments of 20 classes.
 | U1 | Bottleneck | Utility sharp | No | 84.59% final-stage | not recorded | completed |
 | U2 | Bottleneck | Utility + score scale | No | 84.65% final-stage | not recorded | completed |
 | A0 | Bottleneck | Uniform/quantum | Yes | 96.50%–96.77% stage values | 1.54% | completed |
-| Q0 | QuanTA | Uniform | Yes | 96.50% | 1.54% | completed |
-| Q1 | QuanTA | Quantum | Yes | 96.50% | 1.54% | completed |
-| Q4 | QuanTA + functional signature | Uniform | Yes | 96.50% | 1.54% | completed; representation not exercised by uniform router |
+| Q0 | QuanTA | Uniform | Yes | 96.50% | 1.54% | completed — ⚠ nhãn QuanTA nghi sai (bottleneck), chưa xác nhận bằng log |
+| Q1 | QuanTA | Quantum | Yes | 96.50% | 1.54% | completed — ⚠ nhãn QuanTA nghi sai (bottleneck), chưa xác nhận bằng log |
+| Q4 | QuanTA + functional signature | Uniform | Yes | 96.50% | 1.54% | completed; representation not exercised by uniform router — ⚠ nhãn QuanTA nghi sai (bottleneck), chưa xác nhận bằng log |
 | Q2 | QuanTA | Uniform | No | pending | pending | next run |
 | Q3 | QuanTA | Quantum | No | pending | pending | next run |
-| Q5 | QuanTA | Uniform | No | 91.127% | 5.17% | completed; Git-style reproduction |
-| Q6 | QuanTA | Quantum | No | 91.087% | 5.26% | completed; Git-style reproduction |
+| Q5 | QuanTA | Uniform | No | 91.127% | 5.17% | completed; Git-style reproduction — ⚠ nhãn QuanTA nghi sai (bottleneck), chưa xác nhận bằng log |
+| Q6 | QuanTA | Quantum | No | 91.087% | 5.26% | completed; Git-style reproduction — ⚠ nhãn QuanTA nghi sai (bottleneck), chưa xác nhận bằng log |
 
 ## QuanTA reference repository results
 
@@ -63,3 +63,24 @@ must not be compared directly with the alignment-enabled runs above.
 
 Kaggle outputs should be copied into `results/` after each run before making
 the next comparison.
+
+## Trạng thái kết quả sau phát hiện lỗi adapter_type
+
+
+| Kết quả | Trạng thái |
+|---|---|
+| 96.4–96.5% trước commit `40b0bf0` | Nghi là bottleneck + classifier alignment. Giữ như kết quả lịch sử của pipeline có alignment, **chưa dùng làm bằng chứng cho QuanTA** |
+| 92.1–92.35% không alignment (chạy trước bản sửa) | Chưa đủ để xác nhận là QuanTA |
+| Q-KD-TA reference ≈ 92.687% | Đáng tin hơn: code của repo tham chiếu có forward `adapter_type` |
+| Các lần chạy sau `40b0bf0` | Có thể dùng để xác nhận QuanTA, nhưng **bắt buộc có dòng `[RUN_INFO]`** trong log |
+
+Câu dùng trong báo cáo: "Các kết quả 96.4–96.5% được giữ lại như kết quả lịch sử của pipeline có classifier
+alignment, nhưng chưa được dùng làm bằng chứng cho QuanTA cho đến khi xác nhận `adapter_type` trong log. Do lỗi
+truyền cấu hình, các kết quả này có khả năng thực chất sử dụng bottleneck adapter."
+
+Cách xác nhận: dòng `[RUN_INFO]` là một dòng JSON (không phải nhiều dòng `key=value`), chứa `adapter_class`
+(`QuanTAAdapter` hay `Adapter`) và `adapter_params_current` (270336 hay 1189632). Không dựa vào tổng
+`trainable_params`, vì nó còn gồm head, QGTM và các thành phần khác.
+
+
+**Bằng chứng mới (night-1, có `[RUN_INFO]`, seed 1993):** bottleneck + alignment = 96.57 / forgetting 2.06, QuanTA + alignment = 96.16–96.34 / 1.80–2.66. Số cũ "QuanTA" 96.50 / 1.54 gần bottleneck hơn, phù hợp giả thuyết nhãn sai. Riêng số không alignment cũ (91.1) không khớp cả bottleneck mới (91.8 trung bình 3 seed) lẫn QuanTA mới (92.8), nên vẫn chưa kết luận được. Số hợp lệ: `results/night1_comparison_3task.md`.

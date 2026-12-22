@@ -169,5 +169,6 @@
       "verified_from_log": false,
       "notes": "Transcribed from the summary table; no per-task accuracy matrix or log available. config reconstructed from the matching exps/cub JSON (no-alignment config file was missing from the repo)."
     }
-  ]
+  ],
+  "label_status": "pre-40b0bf0: adapter label 'quanta' suspected wrong (likely bottleneck); not evidence for QuanTA"
 }
