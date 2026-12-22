@@ -1,0 +1,7 @@
+{
+  "smoke_ok": {
+    "adp_base_align_castats_logitdiag_smoke": true,
+    "adp_base_logitdiag_smoke": true,
+    "adp_bottleneck_logitdiag_smoke": true
+  }
+}

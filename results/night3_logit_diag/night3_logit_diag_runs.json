@@ -1,0 +1,17 @@
+{
+  "adp_base_logitdiag_3task": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 2274.79634809494
+  },
+  "adp_bottleneck_logitdiag_3task": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 2009.437963962555
+  },
+  "adp_base_align_castats_logitdiag_3task": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 2398.370785713196
+  }
+}
