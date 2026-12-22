@@ -56,10 +56,11 @@ def best_affine(logits, y, ranges, iters=3):
 
 def compare(test_logits, test_y, ranges, own_train_by_block):
     ranges = [tuple(int(v) for v in r) for r in ranges]
+    test_logits = test_logits[:, :ranges[-1][1]]      # drop never-trained columns of classes not seen yet
     mean_max, std_max = own_stats(own_train_by_block, ranges)
     T = len(ranges)
     res = {"raw": _acc(test_logits.astype(np.float32), test_y, ranges)}
-    res["own_scale"] = _acc(apply_affine(test_logits, ranges, [1.0 / m for m in mean_max], [0.0] * T), test_y, ranges)
+    res["own_scale"] = _acc(apply_affine(test_logits, ranges, [1.0 / max(m, 1e-3) for m in mean_max], [0.0] * T), test_y, ranges)
     sc = [1.0 / s for s in std_max]
     res["own_zscore"] = _acc(apply_affine(test_logits, ranges, sc, [-m / s for m, s in zip(mean_max, std_max)]), test_y, ranges)
     s_b, b_b = best_affine(test_logits.astype(np.float32), test_y, ranges)

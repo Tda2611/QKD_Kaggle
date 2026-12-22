@@ -24,3 +24,11 @@ def test_own_scale_fixes_pure_scale_mismatch():
     L, y, ranges, own = _make(scale1=0.4)
     r = compare(L, y, ranges, own)
     assert r["own_scale"]["acc"] > r["raw"]["acc"]
+
+
+def test_extra_unseen_columns_are_ignored_and_negative_mean_does_not_flip():
+    L, y, ranges, own = _make()
+    wide = np.concatenate([L, np.full((L.shape[0], 20), 99.0, dtype=np.float32)], axis=1)
+    assert compare(wide, y, ranges, own)["raw"] == compare(L, y, ranges, own)["raw"]
+    neg_own = [-np.abs(o) - 1.0 for o in own]
+    assert compare(L, y, ranges, neg_own)["own_scale"]["acc"] > 0
