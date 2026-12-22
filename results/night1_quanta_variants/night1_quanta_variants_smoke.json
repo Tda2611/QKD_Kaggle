@@ -1,0 +1,7 @@
+{
+  "smoke_ok": {
+    "adp_gate_smoke": true,
+    "adp_gelu_smoke": true,
+    "adp_warm_smoke": true
+  }
+}

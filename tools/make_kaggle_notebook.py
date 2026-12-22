@@ -98,7 +98,7 @@ print("Checkpoint doc duoc, so tensor:", len(state))
 import os
 
 # Code doc: <QKD_DATA_ROOT>/CUB_200_2011/{{images.txt,image_class_labels.txt,train_test_split.txt,images/}}
-DATA_ROOT = "{out}/data_root"
+DATA_ROOT = "/tmp/qkd_data_root"   # ngoai /kaggle/working de output khong gom dataset
 os.makedirs(DATA_ROOT, exist_ok=True)
 link = os.path.join(DATA_ROOT, "CUB_200_2011")
 if os.path.islink(link) or os.path.exists(link):
