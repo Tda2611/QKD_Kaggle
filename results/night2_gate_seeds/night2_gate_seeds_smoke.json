@@ -1,0 +1,6 @@
+{
+  "smoke_ok": {
+    "adp_gate_align_castats_smoke": true,
+    "adp_gate_smoke": true
+  }
+}
