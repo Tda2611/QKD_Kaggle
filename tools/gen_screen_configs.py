@@ -72,6 +72,7 @@ def main():
     ap.add_argument("--night1", action="store_true", help="write the overnight batch (extra seeds, alignment controls)")
     ap.add_argument("--night2", action="store_true", help="write night-2 batch (gate seeds, alignment seeds)")
     ap.add_argument("--night3", action="store_true", help="logit-diagnostic reruns (seed 1993)")
+    ap.add_argument("--night5", action="store_true", help="logit-dump runs (CUB in exps/cub, ImageNet-A in exps/ina)")
     ap.add_argument("--night4", action="store_true", help="ImageNet-A configs (exps/ina), 3-task, seed 1993")
     ap.add_argument("--adapter", action="store_true", help="write the adapter-design screening configs")
     ap.add_argument("--stage2", nargs="*", help="existing config names (without .json) to expand to 10 tasks")
@@ -108,6 +109,26 @@ def main():
                 json.dump(cfg, f, indent=2)
                 f.write("\n")
             print(path)
+        return
+    if a.night5:
+        for sub, dataset, tag in (("cub", None, "adp"), ("ina", "imageneta", "ina")):
+            out_dir = os.path.join(ROOT, "exps", sub)
+            os.makedirs(out_dir, exist_ok=True)
+            for kind, srcs in (("base", ("adp_base_3task", "adp_base_smoke")),
+                               ("bottleneck", ("adp_bottleneck_3task", "adp_bottleneck_smoke")),
+                               ("base_align_castats", ("adp_base_align_castats_3task", "adp_base_align_castats_smoke"))):
+                for src, suffix in zip(srcs, ("3task", "smoke")):
+                    with open(os.path.join(EXPS, src + ".json"), encoding="utf-8") as fh:
+                        cfg = json.load(fh)
+                    name = f"{tag}_{kind}_logitdump_{suffix}"
+                    cfg.update(prefix=name, log_logit_diag=True, save_logits=True)
+                    if dataset:
+                        cfg["dataset"] = dataset
+                    path = os.path.join(out_dir, name + ".json")
+                    with open(path, "w", encoding="utf-8") as f:
+                        json.dump(cfg, f, indent=2)
+                        f.write("\n")
+                    print(path)
         return
     if a.night3:
         def d3(src, name, **over):

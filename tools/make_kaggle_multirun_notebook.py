@@ -98,6 +98,7 @@ for s in SMOKES:
         "one_epoch_done": "Epoch 1/1" in text,
         "task0_loss_sane": bool(ce0) and all(math.isfinite(v) and v < 5.0 for v in ce0),
         "alignment_ran": (not cfg["classifier_alignment"]) or ("CLASSIFIER ALIGNMENT" in text),
+        "logit_dump_saved": (not cfg.get("save_logits")) or (("LOGIT_DUMP task" in text) and ("LOGIT_DIAG_FAILED" not in text)),
     }
     SMOKE_OK[s] = all(checks.values())
     print("=" * 10, s, "->", "PASS" if SMOKE_OK[s] else "FAIL", "| task0 loss", ce0)
@@ -166,6 +167,8 @@ for r in RUNS:
     for p in Path("logs").rglob(f"{cfg['prefix']}_{cfg['seed'][0]}_*.log"):
         shutil.copy2(p, dst / "logs" / p.name)
     shutil.copy2(f"exps/@@EXPS@@/{r}.json", dst / f"{r}.json")
+    if Path("logit_dump", cfg["prefix"]).exists():
+        shutil.copytree(Path("logit_dump", cfg["prefix"]), dst / "logit_dump")
     out = Path(f"@@OUT@@/stdout/{NB}__{r}.txt")
     if out.exists():
         shutil.copy2(out, dst / out.name)

@@ -938,7 +938,29 @@ class Learner(BaseLearner):
         ranges = [self.get_cls_range(t) for t in range(self._cur_task + 1)]
         result = compute_logit_diag(torch.cat(logits), torch.cat(ys), ranges)
         logging.info("LOGIT_DIAG task {}: {}".format(self._cur_task, _json.dumps(result)))
+        if self.args.get("save_logits", False):
+            self._dump_logits(torch.cat(logits), torch.cat(ys), net)
         return result
+
+    @torch.no_grad()
+    def _dump_logits(self, test_logits, test_y, net):
+        """Offline-calibration data: all test logits, plus logits of the CURRENT task's own train data."""
+        import os as _os
+        lo, hi = self.get_cls_range(self._cur_task)
+        ds = self.data_manager.get_dataset(np.arange(lo, hi), source="train", mode="test")
+        loader = DataLoader(ds, batch_size=self.batch_size * 3, shuffle=False, num_workers=self.num_workers)
+        tr, ty = [], []
+        for _, inputs, targets in loader:
+            tr.append(net(inputs.to(self._device), test=True)["logits"].float().cpu())
+            ty.append(targets)
+        out_dir = _os.path.join("logit_dump", self.args["prefix"])
+        _os.makedirs(out_dir, exist_ok=True)
+        np.savez_compressed(
+            _os.path.join(out_dir, "task{}.npz".format(self._cur_task)),
+            test_logits=test_logits.half().numpy(), test_y=test_y.numpy(),
+            own_train_logits=torch.cat(tr).half().numpy(), own_train_y=torch.cat(ty).numpy(),
+            ranges=np.array([self.get_cls_range(t) for t in range(self._cur_task + 1)]))
+        logging.info("LOGIT_DUMP task {} saved to {}".format(self._cur_task, out_dir))
 
     @torch.no_grad()
     def _ncm_diagnostic(self):
