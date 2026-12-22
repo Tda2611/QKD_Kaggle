@@ -73,6 +73,7 @@ def main():
     ap.add_argument("--night2", action="store_true", help="write night-2 batch (gate seeds, alignment seeds)")
     ap.add_argument("--night3", action="store_true", help="logit-diagnostic reruns (seed 1993)")
     ap.add_argument("--night5", action="store_true", help="logit-dump runs (CUB in exps/cub, ImageNet-A in exps/ina)")
+    ap.add_argument("--night7", action="store_true", help="fusion-rule evaluation (MODE_EVAL) on ImageNet-A, 5 tasks")
     ap.add_argument("--night4", action="store_true", help="ImageNet-A configs (exps/ina), 3-task, seed 1993")
     ap.add_argument("--adapter", action="store_true", help="write the adapter-design screening configs")
     ap.add_argument("--stage2", nargs="*", help="existing config names (without .json) to expand to 10 tasks")
@@ -109,6 +110,21 @@ def main():
                 json.dump(cfg, f, indent=2)
                 f.write("\n")
             print(path)
+        return
+    if a.night7:
+        out_dir = os.path.join(ROOT, "exps", "ina")
+        os.makedirs(out_dir, exist_ok=True)
+        for kind in ("base", "base_align_castats"):
+            for src_suffix, name_suffix, over in (("3task", "5task", {"max_tasks_to_run": 5}), ("smoke", "smoke", {})):
+                with open(os.path.join(EXPS, f"adp_{kind}_{src_suffix}.json"), encoding="utf-8") as fh:
+                    cfg = json.load(fh)
+                name = f"ina_{kind}_modeeval_{name_suffix}"
+                cfg.update(prefix=name, dataset="imageneta", log_mode_eval=True, **over)
+                path = os.path.join(out_dir, name + ".json")
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(cfg, f, indent=2)
+                    f.write("\n")
+                print(path)
         return
     if a.night5:
         for sub, dataset, tag in (("cub", None, "adp"), ("ina", "imageneta", "ina")):

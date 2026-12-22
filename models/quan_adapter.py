@@ -162,6 +162,11 @@ class Learner(BaseLearner):
 
         if self.args.get("log_ncm", False):
             self._ncm_diagnostic()
+        if self.args.get("log_mode_eval", False):
+            try:
+                self._mode_eval()
+            except Exception as exc:  # diagnostic only: never kill a training run
+                logging.info("MODE_EVAL_FAILED task {}: {!r}".format(self._cur_task, exc))
         if self.args.get("log_logit_diag", False):
             try:
                 self._logit_diagnostic()
@@ -941,6 +946,74 @@ class Learner(BaseLearner):
         if self.args.get("save_logits", False):
             self._dump_logits(torch.cat(logits), torch.cat(ys), net)
         return result
+
+    @torch.no_grad()
+    def _mode_eval(self):
+        """Evaluate the SAME trained adapters under different fusion/accumulation rules (logs MODE_EVAL).
+
+        router_T / uniform_T : QKD's T-pass feature fusion with the learned router / uniform weights
+        merged_uniform / merged_sum / merged_gn : ONE ViT pass with per-block merged adapters
+        Reports head accuracy (old/new) and classifier-free NCM accuracy for each rule.
+        """
+        import json as _json
+        from backbone.merged_adapter import build_merged_ops
+
+        net = self._network
+        bb = net.backbone
+        net.eval()
+        total = self._total_classes
+        known = self._known_classes
+        default_modes = ["router_T", "uniform_T", "merged_uniform", "merged_sum", "merged_gn"]
+        modes = self.args.get("mode_eval_modes", default_modes)
+
+        def collect(source):
+            ds = self.data_manager.get_dataset(np.arange(0, total), source=source, mode="test")
+            loader = DataLoader(ds, batch_size=self.batch_size * 3, shuffle=False, num_workers=self.num_workers)
+            fs, ls, ys = [], [], []
+            for _, inputs, targets in loader:
+                out = net(inputs.to(self._device), test=True)
+                fs.append(out["features"].float().cpu())
+                ls.append(out["logits"].float().cpu()[:, :total])
+                ys.append(targets)
+            return torch.cat(fs), torch.cat(ls), torch.cat(ys)
+
+        def split(pred, y):
+            ok = pred == y
+            old = y < known
+            r = {"acc": 100.0 * ok.float().mean().item()}
+            if old.any():
+                r["old"] = 100.0 * ok[old].float().mean().item()
+            if (~old).any():
+                r["new"] = 100.0 * ok[~old].float().mean().item()
+            return r
+
+        orig_ctrl = getattr(bb, "routing_controller", None)
+        results = {}
+        for mode in modes:
+            try:
+                bb.merge_override = None
+                if orig_ctrl is not None:
+                    bb.routing_controller = orig_ctrl
+                if mode == "uniform_T":
+                    bb.routing_controller = "uniform"
+                elif mode.startswith("merged_"):
+                    bb.merge_override = build_merged_ops(bb.adapter_list, mode[len("merged_"):]).to(self._device)
+                elif mode != "router_T":
+                    raise ValueError("unknown mode " + mode)
+                trf, _, try_ = collect("train")
+                tef, tel, tey = collect("test")
+                res = {"head": split(tel.argmax(1), tey)}
+                means = torch.stack([trf[try_ == c].mean(0) for c in range(total)])
+                res["ncm"] = split(torch.cdist(tef, means).argmin(1), tey)
+                results[mode] = {k: {kk: round(vv, 3) for kk, vv in v.items()} for k, v in res.items()}
+            except Exception as exc:
+                results[mode] = {"error": repr(exc)}
+            finally:
+                bb.merge_override = None
+                if orig_ctrl is not None:
+                    bb.routing_controller = orig_ctrl
+        logging.info("MODE_EVAL task {}: {}".format(self._cur_task, _json.dumps(results)))
+        return results
 
     @torch.no_grad()
     def _dump_logits(self, test_logits, test_y, net):

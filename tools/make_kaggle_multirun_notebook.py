@@ -98,6 +98,8 @@ for s in SMOKES:
         "one_epoch_done": "Epoch 1/1" in text,
         "task0_loss_sane": bool(ce0) and all(math.isfinite(v) and v < 5.0 for v in ce0),
         "alignment_ran": (not cfg["classifier_alignment"]) or ("CLASSIFIER ALIGNMENT" in text),
+        "mode_eval_ran": (not cfg.get("log_mode_eval")) or (("MODE_EVAL task" in text) and ("MODE_EVAL_FAILED" not in text)
+                                                          and ('"error"' not in text)),
         "logit_dump_saved": (not cfg.get("save_logits")) or (("LOGIT_DUMP task" in text) and ("LOGIT_DIAG_FAILED" not in text)),
     }
     SMOKE_OK[s] = all(checks.values())

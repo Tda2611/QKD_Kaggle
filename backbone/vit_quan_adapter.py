@@ -964,6 +964,13 @@ class VisionTransformer(nn.Module):
     def forward_test_with_paper_qkd(self, x):
         if len(self.adapter_list) == 0:
             raise RuntimeError("paper QKD inference requires a trained adapter")
+        merged = getattr(self, 'merge_override', None)
+        if merged is not None:      # one-pass evaluation with merged adapters (see merged_adapter.py)
+            outcome = self._features_from_embedded(self._embed_input(x), merged)
+            return {
+                'x': outcome, 'features': outcome,
+                'predicted_tasks': torch.zeros(outcome.shape[0], dtype=torch.long, device=outcome.device),
+            }
         embedded = self._embed_input(x)
         sample_features = self._features_from_embedded(embedded, self.adapter_list[0])
         task_representations = self.task_representation_bank.get(len(self.adapter_list))
