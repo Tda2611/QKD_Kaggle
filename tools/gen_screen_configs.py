@@ -70,6 +70,7 @@ def write(name, cfg):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--night1", action="store_true", help="write the overnight batch (extra seeds, alignment controls)")
+    ap.add_argument("--night2", action="store_true", help="write night-2 batch (gate seeds, alignment seeds)")
     ap.add_argument("--adapter", action="store_true", help="write the adapter-design screening configs")
     ap.add_argument("--stage2", nargs="*", help="existing config names (without .json) to expand to 10 tasks")
     ap.add_argument("--seeds", nargs="*", type=int, default=[1993, 1994, 1995])
@@ -87,6 +88,20 @@ def main():
         return
     with open(BASE, encoding="utf-8") as f:
         base = json.load(f)
+    if a.night2:
+        def derive2(src, name, **over):
+            with open(os.path.join(EXPS, src + ".json"), encoding="utf-8") as fh:
+                cfg = json.load(fh)
+            cfg.update(over)
+            print(write(name, cfg))
+        for seed in (1994, 1995):
+            derive2("adp_gate_3task", f"adp_gate_3task_s{seed}", seed=[seed])
+            derive2("adp_base_align_castats_3task", f"adp_base_align_castats_3task_s{seed}", seed=[seed])
+            derive2("adp_bottleneck_align_3task", f"adp_bottleneck_align_3task_s{seed}", seed=[seed])
+        derive2("adp_gate_3task", "adp_gate_align_castats_3task", classifier_alignment=True, ca_stats_consistent=True)
+        derive2("adp_gate_smoke", "adp_gate_align_castats_smoke", classifier_alignment=True, ca_stats_consistent=True)
+        derive2("adp_bottleneck_smoke", "adp_bottleneck_align_smoke", classifier_alignment=True)
+        return
     if a.night1:
         def derive(src, name, **over):
             with open(os.path.join(EXPS, src + ".json"), encoding="utf-8") as fh:
