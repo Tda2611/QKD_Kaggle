@@ -71,6 +71,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--night1", action="store_true", help="write the overnight batch (extra seeds, alignment controls)")
     ap.add_argument("--night2", action="store_true", help="write night-2 batch (gate seeds, alignment seeds)")
+    ap.add_argument("--night3", action="store_true", help="logit-diagnostic reruns (seed 1993)")
     ap.add_argument("--adapter", action="store_true", help="write the adapter-design screening configs")
     ap.add_argument("--stage2", nargs="*", help="existing config names (without .json) to expand to 10 tasks")
     ap.add_argument("--seeds", nargs="*", type=int, default=[1993, 1994, 1995])
@@ -88,6 +89,18 @@ def main():
         return
     with open(BASE, encoding="utf-8") as f:
         base = json.load(f)
+    if a.night3:
+        def d3(src, name, **over):
+            with open(os.path.join(EXPS, src + ".json"), encoding="utf-8") as fh:
+                cfg = json.load(fh)
+            cfg.update(over)
+            print(write(name, cfg))
+        for src, tag in (("adp_base", "adp_base"), ("adp_bottleneck", "adp_bottleneck"), ("adp_base_align_castats", "adp_base_align_castats")):
+            d3(src + "_3task", tag + "_logitdiag_3task", log_logit_diag=True)
+        d3("adp_base_smoke", "adp_base_logitdiag_smoke", log_logit_diag=True)
+        d3("adp_bottleneck_smoke", "adp_bottleneck_logitdiag_smoke", log_logit_diag=True)
+        d3("adp_base_align_castats_smoke", "adp_base_align_castats_logitdiag_smoke", log_logit_diag=True)
+        return
     if a.night2:
         def derive2(src, name, **over):
             with open(os.path.join(EXPS, src + ".json"), encoding="utf-8") as fh:

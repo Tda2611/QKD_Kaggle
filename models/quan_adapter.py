@@ -162,6 +162,11 @@ class Learner(BaseLearner):
 
         if self.args.get("log_ncm", False):
             self._ncm_diagnostic()
+        if self.args.get("log_logit_diag", False):
+            try:
+                self._logit_diagnostic()
+            except Exception as exc:  # diagnostic only: never kill a training run
+                logging.info("LOGIT_DIAG_FAILED task {}: {!r}".format(self._cur_task, exc))
 
         train_end_time = time.time()
         total_train_time = train_end_time - train_start_time
@@ -916,6 +921,25 @@ class Learner(BaseLearner):
             ))
         return np.concatenate(y_pred), np.concatenate(y_true)
     
+    @torch.no_grad()
+    def _logit_diagnostic(self):
+        """Cross-task logit scale / task-selection diagnostic on the test set (logs LOGIT_DIAG)."""
+        import json as _json
+        from utils.logit_diag import compute_logit_diag
+
+        net = self._network
+        net.eval()
+        ds = self.data_manager.get_dataset(np.arange(0, self._total_classes), source="test", mode="test")
+        loader = DataLoader(ds, batch_size=self.batch_size * 3, shuffle=False, num_workers=self.num_workers)
+        logits, ys = [], []
+        for _, inputs, targets in loader:
+            logits.append(net(inputs.to(self._device), test=True)["logits"].float().cpu())
+            ys.append(targets)
+        ranges = [self.get_cls_range(t) for t in range(self._cur_task + 1)]
+        result = compute_logit_diag(torch.cat(logits), torch.cat(ys), ranges)
+        logging.info("LOGIT_DIAG task {}: {}".format(self._cur_task, _json.dumps(result)))
+        return result
+
     @torch.no_grad()
     def _ncm_diagnostic(self):
         """Classifier-free feature-quality metric (nearest class mean, test-time pipeline).
