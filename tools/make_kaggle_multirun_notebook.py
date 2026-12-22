@@ -115,7 +115,29 @@ print("RUNS bi bo qua (smoke fail):", [r for r in RUNS if RUN_SMOKE[r] and not S
 
 CELL9 = '''
 %cd @@OUT@@/@@FOLDER@@
-import json, os, time
+import json, os, shutil, time
+from pathlib import Path
+
+ARCH = Path("@@OUT@@/results_archive/@@NB@@")
+
+def archive_run(r):
+    """Copy one finished run (logs, config, stdout, logit dump) into ARCH and refresh the zip. Never overwrites."""
+    dst = ARCH / r
+    if dst.exists():
+        return
+    (dst / "logs").mkdir(parents=True)
+    cfg = CFG[r]
+    for p in Path("logs").rglob(f"{cfg['prefix']}_{cfg['seed'][0]}_*.log"):
+        shutil.copy2(p, dst / "logs" / p.name)
+    shutil.copy2(f"exps/@@EXPS@@/{r}.json", dst / f"{r}.json")
+    out = Path(f"@@OUT@@/stdout/{NB}__{r}.txt")
+    if out.exists():
+        shutil.copy2(out, dst / out.name)
+    if Path("logit_dump", cfg["prefix"]).exists():
+        shutil.copytree(Path("logit_dump", cfg["prefix"]), dst / "logit_dump")
+    for p in Path("@@OUT@@/status").glob(f"{NB}_*.json"):
+        shutil.copy2(p, ARCH / p.name)
+    shutil.make_archive("@@OUT@@/@@NB@@_results", "zip", str(ARCH))   # downloadable even if the session dies later
 
 T_START = time.time()
 DEADLINE_S = 10.5 * 3600            # khong khoi dong run moi sau moc nay (gioi han phien Kaggle)
@@ -136,6 +158,11 @@ for r in RUNS:
         STATUS[r] = {"status": "ok" if rc == 0 else "failed", "exit_code": rc, "elapsed": time.time() - t0}
         print(f"--- {r}: {STATUS[r]['status']} ({STATUS[r]['elapsed']:.0f}s)")
     json.dump(STATUS, open(f"@@OUT@@/status/{NB}_runs.json", "w"), indent=2)   # luu sau moi run
+    if STATUS[r]["status"] in ("ok", "failed"):
+        try:
+            archive_run(r)                                                       # luu ngay, khong doi het ca bo
+        except Exception as exc:
+            print("archive_run loi (se thu lai o cell 11):", repr(exc))
 print(json.dumps(STATUS, indent=2))
 '''
 
@@ -160,20 +187,8 @@ import shutil
 
 ARCH = Path("@@OUT@@/results_archive/@@NB@@")
 for r in RUNS:
-    if STATUS[r]["status"] not in ("ok", "failed"):
-        continue
-    dst = ARCH / r
-    assert not dst.exists(), f"{dst} da ton tai; khong ghi de"
-    (dst / "logs").mkdir(parents=True)
-    cfg = CFG[r]
-    for p in Path("logs").rglob(f"{cfg['prefix']}_{cfg['seed'][0]}_*.log"):
-        shutil.copy2(p, dst / "logs" / p.name)
-    shutil.copy2(f"exps/@@EXPS@@/{r}.json", dst / f"{r}.json")
-    if Path("logit_dump", cfg["prefix"]).exists():
-        shutil.copytree(Path("logit_dump", cfg["prefix"]), dst / "logit_dump")
-    out = Path(f"@@OUT@@/stdout/{NB}__{r}.txt")
-    if out.exists():
-        shutil.copy2(out, dst / out.name)
+    if STATUS[r]["status"] in ("ok", "failed"):
+        archive_run(r)          # no-op when cell 9 already archived it (never overwrites)
 for p in Path("@@OUT@@/status").glob(f"{NB}_*.json"):
     shutil.copy2(p, ARCH / p.name)
 print("Saved to:", ARCH)
