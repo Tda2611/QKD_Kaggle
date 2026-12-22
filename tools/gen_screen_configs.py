@@ -72,6 +72,7 @@ def main():
     ap.add_argument("--night1", action="store_true", help="write the overnight batch (extra seeds, alignment controls)")
     ap.add_argument("--night2", action="store_true", help="write night-2 batch (gate seeds, alignment seeds)")
     ap.add_argument("--night3", action="store_true", help="logit-diagnostic reruns (seed 1993)")
+    ap.add_argument("--night4", action="store_true", help="ImageNet-A configs (exps/ina), 3-task, seed 1993")
     ap.add_argument("--adapter", action="store_true", help="write the adapter-design screening configs")
     ap.add_argument("--stage2", nargs="*", help="existing config names (without .json) to expand to 10 tasks")
     ap.add_argument("--seeds", nargs="*", type=int, default=[1993, 1994, 1995])
@@ -89,6 +90,25 @@ def main():
         return
     with open(BASE, encoding="utf-8") as f:
         base = json.load(f)
+    if a.night4:
+        out_dir = os.path.join(ROOT, "exps", "ina")
+        os.makedirs(out_dir, exist_ok=True)
+        pairs = [("adp_base_3task", "ina_base_3task"), ("adp_bottleneck_3task", "ina_bottleneck_3task"),
+                 ("adp_base_align_castats_3task", "ina_base_align_castats_3task"),
+                 ("adp_bottleneck_align_3task", "ina_bottleneck_align_3task"),
+                 ("adp_base_smoke", "ina_base_smoke"), ("adp_bottleneck_smoke", "ina_bottleneck_smoke"),
+                 ("adp_base_align_castats_smoke", "ina_base_align_castats_smoke"),
+                 ("adp_bottleneck_align_smoke", "ina_bottleneck_align_smoke")]
+        for src, name in pairs:
+            with open(os.path.join(EXPS, src + ".json"), encoding="utf-8") as fh:
+                cfg = json.load(fh)
+            cfg.update(dataset="imageneta", prefix=name)
+            path = os.path.join(out_dir, name + ".json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(cfg, f, indent=2)
+                f.write("\n")
+            print(path)
+        return
     if a.night3:
         def d3(src, name, **over):
             with open(os.path.join(EXPS, src + ".json"), encoding="utf-8") as fh:

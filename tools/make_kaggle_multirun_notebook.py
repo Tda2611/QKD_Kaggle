@@ -35,7 +35,7 @@ SMOKES = sorted({s for s in RUN_SMOKE.values() if s})
 CLASS_OF = {"quanta": "QuanTAAdapter", "bottleneck": "Adapter"}
 CFG = {}
 for name in RUNS + SMOKES:
-    path = f"exps/cub/{name}.json"
+    path = f"exps/@@EXPS@@/{name}.json"
     assert os.path.exists(path), f"thieu {path}: repo tren GitHub chua co config nay (chua push?)"
     cfg = json.load(open(path))
     CFG[name] = cfg
@@ -58,7 +58,7 @@ def run_cmd(config, stdout_path):
     os.makedirs(os.path.dirname(stdout_path), exist_ok=True)
     env = dict(os.environ, PYTHONUNBUFFERED="1")
     with open(stdout_path, "w") as f:
-        proc = subprocess.Popen(["python", "main.py", "--config", f"exps/cub/{config}.json"],
+        proc = subprocess.Popen(["python", "main.py", "--config", f"exps/@@EXPS@@/{config}.json"],
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
         for line in proc.stdout:
             print(line, end="")
@@ -165,7 +165,7 @@ for r in RUNS:
     cfg = CFG[r]
     for p in Path("logs").rglob(f"{cfg['prefix']}_{cfg['seed'][0]}_*.log"):
         shutil.copy2(p, dst / "logs" / p.name)
-    shutil.copy2(f"exps/cub/{r}.json", dst / f"{r}.json")
+    shutil.copy2(f"exps/@@EXPS@@/{r}.json", dst / f"{r}.json")
     out = Path(f"@@OUT@@/stdout/{NB}__{r}.txt")
     if out.exists():
         shutil.copy2(out, dst / out.name)
@@ -198,7 +198,7 @@ for r in RUNS:
                                 and i["adapter_class"] == CLASS_OF[cfg["adapter_type"]] for i in infos)
     ncm = res["ncm_diagnostic_per_task"]
     ALL[r] = {
-        "experiment": r, "status": STATUS[r], "config": f"exps/cub/{r}.json", "config_contents": cfg,
+        "experiment": r, "status": STATUS[r], "config": f"exps/@@EXPS@@/{r}.json", "config_contents": cfg,
         "git_commit": COMMIT, "seed": cfg["seed"],
         "adapter_type": infos[-1]["adapter_type_config"] if infos else None,
         "adapter_class": infos[-1]["adapter_class"] if infos else None,
@@ -237,15 +237,96 @@ print("Tai ve:", "@@OUT@@/@@NB@@_results.zip")
 '''
 
 
+EXPS_DIR = "cub"
+
+
 def fill(code, folder, nb, run_smoke):
-    return (code.replace("@@OUT@@", OUT).replace("@@FOLDER@@", folder).replace("@@NB@@", nb)
+    return (code.replace("@@EXPS@@", EXPS_DIR).replace("@@OUT@@", OUT).replace("@@FOLDER@@", folder).replace("@@NB@@", nb)
             .replace("@@RUN_SMOKE@@", repr(run_smoke)).strip("\n") + "\n")
 
 
-def build(folder, nb, run_smoke):
+CELL3_INA = '''
+import os, sys
+%cd @@OUT@@/@@FOLDER@@
+sys.path.insert(0, "tools")
+from prepare_imagefolder_split import find_class_roots
+
+roots = find_class_roots("/kaggle/input")
+for r in roots:
+    print("ung vien:", r, "| so thu muc lop:", sum(1 for d in os.listdir(r) if d.startswith("n")))
+assert roots, "Khong thay thu muc nao co >=190 thu muc lop n######## trong /kaggle/input. Hay Add Input dataset ImageNet-A (Natural Adversarial Examples)."
+pre_split = {os.path.basename(r) for r in roots} >= {"train", "test"}
+assert len(roots) == 1 or pre_split, f"co nhieu ung vien khong ro rang: {roots}. Gui danh sach nay cho nguoi phu trach."
+SRC = "/kaggle/input"
+print("Se dung SRC =", SRC, "(prepare_imagefolder_split tu chon; neu co nhieu ung vien khong phai train/test thi se dung lai)")
+'''
+
+CELL5_INA = '''
+import os, sys, json
+%cd @@OUT@@/@@FOLDER@@
+sys.path.insert(0, "tools")
+from prepare_imagefolder_split import prepare
+
+DATA_ROOT = "/tmp/qkd_data_root"
+DST = os.path.join(DATA_ROOT, "imagenet-a")
+if os.path.exists(DST):
+    import shutil; shutil.rmtree(DST)
+info = prepare(SRC, DST)
+print("Chuan bi du lieu:", info, "(ImageNet-A that: 200 lop, ~7500 anh)")
+assert info["classes"] >= 190 and info["train"] > 4000 and info["test"] > 1000, info
+os.environ["QKD_DATA_ROOT"] = DATA_ROOT
+os.environ["QKD_WEIGHTS"] = QKD_WEIGHTS
+print("DATA:", DATA_ROOT, "| WEIGHTS:", QKD_WEIGHTS, os.path.exists(QKD_WEIGHTS))
+'''
+
+CELL6_INA = '''
+%cd @@OUT@@/@@FOLDER@@
+import os, json
+
+root = os.environ["QKD_DATA_ROOT"]
+for split in ("train", "test"):
+    d = os.path.join(root, "imagenet-a", split)
+    print(split, "so lop:", len(os.listdir(d)), "so anh:", sum(len(os.listdir(os.path.join(d, c))) for c in os.listdir(d)))
+    assert os.path.isdir(d)
+
+NB = "@@NB@@"
+RUN_SMOKE = @@RUN_SMOKE@@
+RUNS = list(RUN_SMOKE)
+SMOKES = sorted({s for s in RUN_SMOKE.values() if s})
+CLASS_OF = {"quanta": "QuanTAAdapter", "bottleneck": "Adapter"}
+CFG = {}
+for name in RUNS + SMOKES:
+    path = f"exps/@@EXPS@@/{name}.json"
+    assert os.path.exists(path), f"thieu {path}: repo tren GitHub chua co config nay (chua push?)"
+    cfg = json.load(open(path))
+    CFG[name] = cfg
+    assert cfg["prefix"] == name, f"prefix {cfg['prefix']} != {name}"
+    assert cfg["dataset"] == "imageneta", cfg["dataset"]
+    assert cfg["adapter_type"] in CLASS_OF, cfg["adapter_type"]
+    print(f"{name:30} adapter={cfg['adapter_type']:10} align={cfg['classifier_alignment']!s:5} "
+          f"castats={cfg.get('ca_stats_consistent', False)!s:5} seed={cfg['seed']} epochs={cfg['epochs']} tasks={cfg.get('max_tasks_to_run')}")
+print("RUNS:", RUNS)
+print("SMOKES:", SMOKES)
+'''
+
+CELL6B_CONTROL = '''
+%cd @@OUT@@/@@FOLDER@@
+import os
+os.makedirs("@@OUT@@/results_archive/@@NB@@", exist_ok=True)
+!python tools/frozen_ncm_control.py --dataset imageneta --init-cls 20 --inc 20 --seed 1993 --out @@OUT@@/results_archive/@@NB@@/frozen_control_imageneta.json
+'''
+
+
+def build(folder, nb, run_smoke, dataset="cub"):
     base = build_cells(folder, "x", "y", nb, "quanta")      # cells 1-5 and 7 do not depend on the config
     cells = [base[i] for i in range(5)]
-    cells.append(("CELL 6 — Kiểm tra dữ liệu và toàn bộ config của notebook", fill(CELL6, folder, nb, run_smoke)))
+    if dataset == "imageneta":
+        cells[2] = ("CELL 3 — Tìm dataset ImageNet-A", fill(CELL3_INA, folder, nb, run_smoke))
+        cells[4] = ("CELL 5 — Chia train/test và set environment variables", fill(CELL5_INA, folder, nb, run_smoke))
+        cells.append(("CELL 6 — Kiểm tra dữ liệu và toàn bộ config của notebook", fill(CELL6_INA, folder, nb, run_smoke)))
+        cells.append(("CELL 6B — Đối chứng backbone đóng băng (không huấn luyện adapter)", fill(CELL6B_CONTROL, folder, nb, run_smoke)))
+    else:
+        cells.append(("CELL 6 — Kiểm tra dữ liệu và toàn bộ config của notebook", fill(CELL6, folder, nb, run_smoke)))
     cells.append(base[6])
     cells.append(("CELL 8 — Smoke test cho từng cấu hình khác nhau", fill(CELL8, folder, nb, run_smoke)))
     cells.append(("CELL 8B — Xác nhận smoke test (run nào smoke fail sẽ bị bỏ qua)", fill(CELL8B, folder, nb, run_smoke)))
@@ -263,12 +344,15 @@ def main():
     ap.add_argument("--runs", nargs="+", required=True, help="<config>[:<smoke_config>] ...")
     ap.add_argument("--folder", default="QKD_overnight")
     ap.add_argument("--print", action="store_true")
+    ap.add_argument("--dataset", default="cub", choices=["cub", "imageneta"])
     a = ap.parse_args()
+    global EXPS_DIR
+    EXPS_DIR = "cub" if a.dataset == "cub" else "ina"
     run_smoke = {}
     for item in a.runs:
         run, _, smoke = item.partition(":")
         run_smoke[run] = smoke or None
-    cells = build(a.folder, a.name, run_smoke)
+    cells = build(a.folder, a.name, run_smoke, a.dataset)
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     path = os.path.join(root, "tools", "notebooks", f"kaggle_{a.name}.ipynb")
     with open(path, "w", encoding="utf-8") as f:
