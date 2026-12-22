@@ -33,6 +33,9 @@ Các mệnh đề đánh dấu "đã kiểm số" nghĩa là tôi chạy thử b
 | D | Tổng hai MPO có hạng bond bằng tổng hai hạng | Đại số chuẩn, đã kiểm số |
 | E | Tổng hai toán tử QuanTA không thuộc lớp QuanTA | Giả thuyết, chưa chứng minh |
 | F | Trộn đều ngang router vì trung bình đóng vai trò chuẩn hóa | Giả thuyết, chưa kiểm chứng |
+| G1 | CE trên lớp của một block bảo toàn tổng trọng số và bias theo lớp, nên logit trung bình của block không bị huấn luyện điều khiển | Chứng minh ngắn, đã kiểm số và khớp số liệu đêm 3 |
+| G2 | Tỉ lệ chọn nhầm block giảm khi khoảng cách logit tối đa (block đúng trừ block sai) tăng | Tương quan trên 24 điểm, 1 seed, chưa phải nhân quả |
+| H | Chuẩn hóa thang logit mỗi block chỉ bằng dữ liệu của chính task đó không sửa được chọn nhầm do rò rỉ | Giả thuyết, chưa kiểm chứng |
 
 ---
 
@@ -199,3 +202,56 @@ Chuỗi suy luận (chưa kiểm chứng):
 | T3 | Phát biểu chặn forgetting theo hiệp phương sai (mệnh đề C) cho mạng nhiều lớp, nêu rõ giả thiết | cao |
 | T4 | Xác định thước đo đúng cho tính dẻo (thay cho độ lớn trong không gian trọng số) | cao |
 | T5 | Phân tích cộng dồn bằng phép hợp các cổng QuanTA | cao |
+| T6 | Chạy lại với lưu logit test, so ngoại tuyến không chỉnh, chuẩn hóa thang block và alignment (mục 11.4) | thấp, cần 1 lần chạy GPU |
+
+---
+
+## 11. Hiệu chỉnh logit giữa các block (nối lý thuyết với kết quả đêm 3 và 4)
+
+Bối cảnh đo được (đêm 3, CUB, 1 seed): khi chọn đúng block thì độ chính xác trong block khoảng 97%, phần mất điểm là chọn nhầm block. Mục này đưa ra mô hình giải thích và nêu rõ cái nào đã kiểm, cái nào chưa.
+
+### 11.1 Thiết lập
+
+Block t có đầu tuyến tính z_t(x) = W_t f(x) + b_t, huấn luyện bằng CE chỉ trên các lớp của task t, chỉ thấy dữ liệu task t. Suy luận ghép logit của mọi block rồi lấy argmax. Đặt m_s(x) = max_j z_s(x)_j. Một mẫu thuộc task t bị chọn nhầm khi m_s(x) lớn hơn m_t(x) với một s khác t.
+
+### 11.2 Mệnh đề G1 (bất biến cộng hằng)
+
+CE trên softmax không đổi khi cộng cùng một hằng vào mọi logit của block. Hệ quả: gradient theo logit có tổng bằng 0 qua các lớp, nên gradient của tổng các hàng W_j và tổng các b_j theo lớp bằng 0. Với SGD không weight decay, hai tổng này không đổi trong cả quá trình huấn luyện (với weight decay chúng chỉ co đều, vẫn không được huấn luyện đẩy đi).
+
+Kiểm số: đầu Linear(32, 20), 300 bước SGD momentum 0.9, độ lệch của tổng W theo lớp tối đa 9.5e-7, của tổng b là 2.9e-7 (sai số làm tròn).
+
+Khớp với đêm 3: logit trung bình trên các lớp của mỗi block nằm trong khoảng -0.3 đến 0.36, trong khi logit tối đa là 14 đến 17. Nghĩa là toàn bộ "độ lớn" của block nằm ở độ trải (spread) của logit, và độ trải đó do CE đẩy lên trên dữ liệu của chính task, còn trên dữ liệu task khác không có ràng buộc nào.
+
+### 11.3 Mô hình chọn nhầm (G2)
+
+Đặt khoảng cách g(t, s) = trung bình m_t(x) trên mẫu task t trừ trung bình m_s(x) trên cùng mẫu đó. Chọn nhầm xảy ra khi hiệu m_t(x) - m_s(x) âm trên một mẫu cụ thể, nên khoảng cách trung bình nhỏ thì tỉ lệ chọn nhầm cao. Đây là hệ quả định tính, không phải định lý định lượng, vì tôi không có độ lệch chuẩn theo mẫu.
+
+Kiểm trên số liệu đêm 3 (mỗi run 8 cặp (task thật t, block s khác t) qua các bước, các bước chồng lên nhau nên các điểm không độc lập):
+
+| Run | Số điểm | Spearman (khoảng cách, tỉ lệ nhầm) | p |
+|---|---|---|---|
+| QuanTA, không align | 8 | -0.69 | 0.058 |
+| Bottleneck, không align | 8 | -0.81 | 0.014 |
+| QuanTA + align + castats | 8 | 0.02 | 0.955 |
+| Gộp 3 run | 24 | -0.52 | 0.009 |
+
+Đọc đúng: khi không align, khoảng cách càng nhỏ thì nhầm càng nhiều, đúng chiều dự đoán. Khi có align, hầu như không còn nhầm nên không còn biến thiên để tương quan. Hai ô đáng chú ý nhất của bottleneck: block 0 trên mẫu task 1 chỉ cách 4.5 đến 4.9 logit và bị chọn nhầm 17.2% và 13.7%.
+
+### 11.4 Giả thuyết H và hàm ý cho thiết kế
+
+Nếu chuẩn hóa mỗi block bằng thống kê của chính dữ liệu task đó (ví dụ chia cho trung bình m_t trên dữ liệu task t), thì ta chỉ cân bằng được thang của các block, không đổi được độ rò rỉ: block 0 phản ứng mạnh (11 đến 12) với mẫu ngoài task, và phản ứng đó không nằm trong thống kê của chính nó. Vì vậy dự đoán là chuẩn hóa chỉ bằng dữ liệu task mình sẽ sửa được một phần nhỏ, còn alignment sửa được nhiều vì nó dùng thông tin về các lớp khác (thống kê Gaussian của lớp cũ). Đây là dự đoán, chưa chạy.
+
+Kiểm chứng rẻ: lưu logit từng block của tập test ở lần chạy sau, rồi so ngoại tuyến ba cách trên cùng một bộ logit: không chỉnh, chia theo thang của chính block, và alignment. Không cần huấn luyện lại.
+
+### 11.5 Quan hệ với NoTA
+
+GlobalNorm của NoTA giới hạn độ lớn tổng cập nhật trong không gian trọng số, tức xử lý quên trọng số. Mục này nói về một hiện tượng khác ở đầu ra: các block không được huấn luyện để so sánh được với nhau. Hai vấn đề độc lập, và kết quả đêm 3 cho thấy vấn đề sau mới là nguồn lỗi chính trong cấu hình đang chạy (adapter riêng cho từng task). Chưa có cơ sở nói NoTA gặp vấn đề này, vì tôi chưa đọc cách nó xử lý đầu phân loại.
+
+### 11.6 Giới hạn
+
+| Hạn chế | Ảnh hưởng |
+|---|---|
+| 1 seed, 3 task, CUB | Tương quan G2 có thể đổi dấu hoặc yếu đi ở seed khác |
+| Dùng trung bình của logit tối đa | Chọn nhầm phụ thuộc phân phối theo mẫu, không chỉ trung bình |
+| Chưa có số liệu logit cho ImageNet-A | Chỉ kiểm được trên CUB (đêm 4 không bật chẩn đoán logit) |
+| G1 giả định đầu tuyến tính và CE | Không áp dụng cho đầu cosine hay chuẩn hóa |
