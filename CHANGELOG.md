@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-21
+- Removed outdated markdown files (REPORT.md, PROGRESS_REPORT.md, KAGGLE.md); history stays in git. Added LY_THUYET.md (theory notes, no LaTeX) and RESEARCH_DIRECTIONS.md.
 - **Fixed** `adapter_type` / `quanta_*` options were never forwarded by `utils/inc_net.get_backbone`, so
   "QuanTA" configs trained the bottleneck adapter. Earlier QuanTA-labelled results of this repo are
   suspected mislabeled (not yet confirmed by logs); see `FULL_RESEARCH_REPORT.md` section 18. Data kept.
