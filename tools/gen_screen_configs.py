@@ -74,6 +74,7 @@ def main():
     ap.add_argument("--night3", action="store_true", help="logit-diagnostic reruns (seed 1993)")
     ap.add_argument("--night5", action="store_true", help="logit-dump runs (CUB in exps/cub, ImageNet-A in exps/ina)")
     ap.add_argument("--night7", action="store_true", help="fusion-rule evaluation (MODE_EVAL) on ImageNet-A, 5 tasks")
+    ap.add_argument("--night9", action="store_true", help="classifier-alignment ablation on ImageNet-A: original CA stats (test=False) vs ca_stats_consistent")
     ap.add_argument("--night8", action="store_true", help="paper-exact router training (historical_only) with MODE_EVAL, ImageNet-A")
     ap.add_argument("--night4", action="store_true", help="ImageNet-A configs (exps/ina), 3-task, seed 1993")
     ap.add_argument("--adapter", action="store_true", help="write the adapter-design screening configs")
@@ -111,6 +112,27 @@ def main():
                 json.dump(cfg, f, indent=2)
                 f.write("\n")
             print(path)
+        return
+    if a.night9:
+        out_dir = os.path.join(ROOT, "exps", "ina")
+        os.makedirs(out_dir, exist_ok=True)
+        # legacy = original QKD alignment (class statistics from the train-time pipeline, ca_stats_consistent=False)
+        for src_suffix, name_suffix in (("3task", "3task"), ("smoke", "smoke")):
+            with open(os.path.join(out_dir, f"ina_base_align_castats_{src_suffix}.json"), encoding="utf-8") as fh:
+                src = json.load(fh)
+            for kind, flag in (("legacy", False), ("castats", True)):
+                for seed in ([1993, 1994] if src_suffix == "3task" else [1993]):
+                    if kind == "castats" and seed == 1993:
+                        continue                      # exists already (night 4/6)
+                    cfg = dict(src)
+                    tag = f"_s{seed}" if seed != 1993 else ""
+                    name = f"ina_base_align_{kind}_{name_suffix}{tag}"
+                    cfg.update(prefix=name, ca_stats_consistent=flag, seed=[seed], log_mode_eval=False)
+                    path = os.path.join(out_dir, name + ".json")
+                    with open(path, "w", encoding="utf-8") as f:
+                        json.dump(cfg, f, indent=2)
+                        f.write("\n")
+                    print(path)
         return
     if a.night8:
         out_dir = os.path.join(ROOT, "exps", "ina")
