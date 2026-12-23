@@ -964,6 +964,10 @@ class VisionTransformer(nn.Module):
     def forward_test_with_paper_qkd(self, x):
         if len(self.adapter_list) == 0:
             raise RuntimeError("paper QKD inference requires a trained adapter")
+        if getattr(self, 'backbone_only_override', False):   # diagnostic: frozen ViT, no adapter
+            outcome = self._features_from_embedded(self._embed_input(x), None)
+            return {'x': outcome, 'features': outcome,
+                    'predicted_tasks': torch.zeros(outcome.shape[0], dtype=torch.long, device=outcome.device)}
         merged = getattr(self, 'merge_override', None)
         if merged is not None:      # one-pass evaluation with merged adapters (see merged_adapter.py)
             outcome = self._features_from_embedded(self._embed_input(x), merged)
@@ -984,7 +988,11 @@ class VisionTransformer(nn.Module):
             ],
             dim=1,
         )
-        if self.inference_routing == 'weighted_fusion':
+        oracle = getattr(self, 'oracle_task_ids', None)
+        if oracle is not None:      # diagnostic: use the TRUE task's adapter (upper bound of routing)
+            sel = oracle.to(adapter_features.device).clamp(max=adapter_features.shape[1] - 1)
+            outcome = adapter_features[torch.arange(adapter_features.shape[0], device=sel.device), sel]
+        elif self.inference_routing == 'weighted_fusion':
             outcome = weighted_adapter_fusion(adapter_features, alpha)
         elif self.inference_routing == 'argmax':
             selected = alpha.argmax(dim=-1)

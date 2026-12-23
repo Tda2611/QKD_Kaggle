@@ -953,6 +953,8 @@ class Learner(BaseLearner):
 
         router_T / uniform_T : QKD's T-pass feature fusion with the learned router / uniform weights
         merged_uniform / merged_sum / merged_gn : ONE ViT pass with per-block merged adapters
+        oracle : adapter of the TRUE task (test labels used: routing upper bound, diagnostic only)
+        backbone_only : frozen ViT without any adapter (what the adapters add on top)
         Reports head accuracy (old/new) and classifier-free NCM accuracy for each rule.
         """
         import json as _json
@@ -963,7 +965,7 @@ class Learner(BaseLearner):
         net.eval()
         total = self._total_classes
         known = self._known_classes
-        default_modes = ["router_T", "uniform_T", "merged_uniform", "merged_sum", "merged_gn"]
+        default_modes = ["router_T", "uniform_T", "merged_uniform", "merged_sum", "merged_gn", "oracle", "backbone_only"]
         modes = self.args.get("mode_eval_modes", default_modes)
 
         def collect(source):
@@ -971,11 +973,21 @@ class Learner(BaseLearner):
             loader = DataLoader(ds, batch_size=self.batch_size * 3, shuffle=False, num_workers=self.num_workers)
             fs, ls, ys = [], [], []
             for _, inputs, targets in loader:
+                if getattr(bb, "oracle_mode", False):
+                    bb.oracle_task_ids = torch.tensor([self._task_of_class(int(t)) for t in targets])
                 out = net(inputs.to(self._device), test=True)
                 fs.append(out["features"].float().cpu())
                 ls.append(out["logits"].float().cpu()[:, :total])
                 ys.append(targets)
             return torch.cat(fs), torch.cat(ls), torch.cat(ys)
+
+        def _task_of_class(c):
+            for t in range(self._cur_task + 1):
+                lo, hi = self.get_cls_range(t)
+                if lo <= c < hi:
+                    return t
+            return self._cur_task
+        self._task_of_class = _task_of_class
 
         def split(pred, y):
             ok = pred == y
@@ -998,6 +1010,10 @@ class Learner(BaseLearner):
                     bb.routing_controller = "uniform"
                 elif mode.startswith("merged_"):
                     bb.merge_override = build_merged_ops(bb.adapter_list, mode[len("merged_"):]).to(self._device)
+                elif mode == "oracle":
+                    bb.oracle_mode = True
+                elif mode == "backbone_only":
+                    bb.backbone_only_override = True
                 elif mode != "router_T":
                     raise ValueError("unknown mode " + mode)
                 trf, _, try_ = collect("train")
@@ -1010,6 +1026,9 @@ class Learner(BaseLearner):
                 results[mode] = {"error": repr(exc)}
             finally:
                 bb.merge_override = None
+                bb.oracle_mode = False
+                bb.oracle_task_ids = None
+                bb.backbone_only_override = False
                 if orig_ctrl is not None:
                     bb.routing_controller = orig_ctrl
         results["_trained_with_routing_controller"] = orig_ctrl
