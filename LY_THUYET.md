@@ -302,3 +302,15 @@ Giả thuyết trước đó: thống kê lớp của QKD gốc tính bằng pip
 
 Kết luận: không có bằng chứng bản sửa giúp ích; bản gốc bằng hoặc nhỉnh hơn ở cả hai seed, nhưng chênh lệch nằm trong nhiễu (sai số khoảng 2 điểm, nhiễu giữa hai lần chạy cùng seed khoảng 0.5). Giả thuyết ở mục 6.7 của báo cáo (bản gốc làm lệch phân phối đặc trưng giả) không được ủng hộ. Chi tiết: results/night9_comparison.md.
 
+---
+
+## 14. Kết quả đêm 8: router huấn luyện đúng như paper (historical_only), ImageNet-A, 5 task, 1 seed
+
+- router_T bằng uniform_T đến chữ số cuối ở mọi task (task 4: head 50.12, NCM 67.11). Độ chính xác chọn task của QGTM: 52.17, 32.59, 26.58, 22.17 (ngẫu nhiên 50, 33, 25, 20), α trung bình giữ ở 1/t dù gradient QGTM khác 0. Vậy router chưa học ngay cả khi huấn luyện đúng cách paper (một seed).
+- Chọn đúng adapter (oracle, dùng nhãn test, chỉ là cận trên chẩn đoán) tăng dần theo số task: head +1.6, +1.4, +3.9, +3.7; NCM +2.2, +5.1, +5.9, +7.8. Router hoàn hảo đáng khoảng 4 điểm (head) hoặc 8 điểm (NCM) ở 5 task, nhỏ hơn mức +10 của alignment.
+- Adapter có ích trên ImageNet-A: NCM 67.11 so với 57.35 khi không dùng adapter.
+- Gộp một lượt (trung bình) sát chạy 5 lượt trong khoảng 0.25 điểm (head); GlobalNorm không tốt hơn; cộng thẳng sập (20.24).
+- So với đêm 7 (cùng seed): head cuối 54.22 ở đêm 7 so với 50.12 ở đây, NCM bằng nhau (67.11). Mục tiêu đúng paper cho head thấp hơn; mỗi bên một seed.
+
+Chi tiết: results/night8_comparison.md.
+

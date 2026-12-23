@@ -1,0 +1,5 @@
+{
+  "smoke_ok": {
+    "ina_base_histonly_modeeval_smoke": true
+  }
+}
