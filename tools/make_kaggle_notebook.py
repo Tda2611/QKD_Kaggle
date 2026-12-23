@@ -151,7 +151,7 @@ if "[RUN_INFO]" not in read("utils/run_info.py"):
     problems.append("utils/run_info.py khong co [RUN_INFO]")
 if "log_run_info(" not in read("models/quan_adapter.py"):
     problems.append("models/quan_adapter.py khong goi log_run_info")
-log = subprocess.check_output(["git", "log", "--oneline", "-30"]).decode()
+log = subprocess.check_output(["git", "log", "--oneline", "-500"]).decode()
 if "Fix adapter_type propagation" not in log:
     problems.append("repo chua co commit 'Fix adapter_type propagation into QuanTA backbone' (chua push?)")
 print(subprocess.check_output(["grep", "-n", "adapter_type=args.get", "utils/inc_net.py"]).decode() if not problems else "")
