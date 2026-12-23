@@ -289,3 +289,16 @@ Cùng bộ adapter đã huấn luyện, đánh giá bằng các luật khác nha
 - GlobalNorm không hơn trung bình một cách nhất quán (chênh từ -1.6 đến +0.7). Mệnh đề B (tổng chuẩn hóa giữ phần task mới tốt hơn) chưa được ủng hộ ở đây. Phép tổng không chuẩn hóa sụp đổ (16 đến 19%), nên cần có chuẩn hóa hoặc chia theo t.
 - Hạn chế: 1 seed, 5 task, một tập dữ liệu; đầu phân loại được huấn luyện trên đặc trưng trộn T lượt, nên gộp một lượt không bị thiệt hơn trong cách đánh giá này chưa có nghĩa là huấn luyện thẳng theo luật gộp sẽ không tốt hơn.
 
+---
+
+## 13. Kết quả đêm 9: alignment gốc so với ca_stats_consistent (ImageNet-A, 3 task, 2 seed)
+
+Giả thuyết trước đó: thống kê lớp của QKD gốc tính bằng pipeline lúc train (test=False) lệch so với lúc test, nên bật ca_stats_consistent sẽ tốt hơn.
+
+| seed | alignment gốc (final) | ca_stats_consistent (final) | chênh |
+|---|---|---|---|
+| 1993 | 75.30 | 74.09 | +1.21 cho bản gốc |
+| 1994 | 68.64 | 67.95 | +0.69 cho bản gốc |
+
+Kết luận: không có bằng chứng bản sửa giúp ích; bản gốc bằng hoặc nhỉnh hơn ở cả hai seed, nhưng chênh lệch nằm trong nhiễu (sai số khoảng 2 điểm, nhiễu giữa hai lần chạy cùng seed khoảng 0.5). Giả thuyết ở mục 6.7 của báo cáo (bản gốc làm lệch phân phối đặc trưng giả) không được ủng hộ. Chi tiết: results/night9_comparison.md.
+

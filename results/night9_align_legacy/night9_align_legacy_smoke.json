@@ -1,0 +1,6 @@
+{
+  "smoke_ok": {
+    "ina_base_align_castats_smoke": true,
+    "ina_base_align_legacy_smoke": true
+  }
+}

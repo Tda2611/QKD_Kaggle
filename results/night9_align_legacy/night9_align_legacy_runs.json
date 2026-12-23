@@ -1,0 +1,17 @@
+{
+  "ina_base_align_legacy_3task": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 1986.6828153133392
+  },
+  "ina_base_align_castats_3task_s1994": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 1863.2433860301971
+  },
+  "ina_base_align_legacy_3task_s1994": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 1867.003553390503
+  }
+}
