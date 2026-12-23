@@ -260,3 +260,32 @@ GlobalNorm của NoTA giới hạn độ lớn tổng cập nhật trong không 
 
 Mọi run adapter từ đêm 1 đến đêm 6 dùng `routing_controller: uniform`, nên QGTM chưa từng được huấn luyện và trường `routing_accuracy` (34.74, 36.23) trong summary không đo bộ định tuyến lượng tử (trọng số đều luôn chọn task 0). Các phát biểu về router trong mục này và mục 8 (giả thuyết F) chưa có bằng chứng từ các run đó; run `ina_base_quantum_modeeval_5task` của đêm 7 là phép đo đầu tiên với router được huấn luyện thật.
 
+### 11.8 Kết quả đêm 6 (ImageNet-A, 3 task, 1 seed)
+
+| Run | Acc cuối | Chọn đúng task | Đúng lớp trong block đúng | Chỉnh affine tốt nhất theo block (khớp trên test, là trần) | own_scale |
+|---|---|---|---|---|---|
+| QuanTA, không align | 64.17 | 72.07 | 80.36 | 66.80 | 65.39 |
+| Bottleneck, không align | 60.53 | 71.66 | 76.52 | 61.54 | 60.73 |
+| QuanTA + align + castats | 74.09 | 81.98 | 84.41 | 75.10 | 73.48 |
+
+- Giả thuyết H được ủng hộ trên ImageNet-A: ngay cả phép chỉnh co giãn và dịch tốt nhất theo từng block (dùng cả tập test để khớp) chỉ tăng +2.6, +1.0, +1.0 điểm, trong khi alignment tăng +9.9. Chuẩn hóa theo thang của chính block (own_scale) tăng +1.2 ở QuanTA, +0.2 ở bottleneck. Hạn chế: tìm kiếm affine là dò tọa độ thô, và chỉ 1 seed.
+- Điều chỉnh nhận định cũ: trên ImageNet-A độ chính xác trong block đúng chỉ khoảng 80% (CUB là 97%), và alignment cải thiện cả việc chọn task (+9.9) lẫn độ chính xác trong block (+4.0). Nên lỗi không chỉ là chọn nhầm block.
+- G1 xác nhận: logit trung bình của mọi block có trị tuyệt đối tối đa 0.394 trên toàn bộ các run.
+- G2 xác nhận lại: Spearman giữa khoảng cách logit và tỉ lệ nhầm là -0.78 (24 điểm, các bước chồng lên nhau), từng run từ -0.64 đến -0.93.
+- Chiều chọn nhầm: các mẫu của task sau bị kéo về block 0 (QuanTA 16.9% và 17.5%, bottleneck 23.8% và 23.8%).
+
+## 12. Kết quả đêm 7: gộp adapter một lượt (ImageNet-A, 5 task, 1 seed)
+
+Cùng bộ adapter đã huấn luyện, đánh giá bằng các luật khác nhau ở task cuối (độ chính xác đầu phân loại / NCM):
+
+| Run | router T lượt | trộn đều T lượt | gộp trung bình 1 lượt | gộp GlobalNorm 1 lượt | gộp tổng 1 lượt |
+|---|---|---|---|---|---|
+| router lượng tử, không align | 54.22 / 67.11 | 54.22 / 67.11 | 53.85 / 67.47 | 53.25 / 66.75 | 18.55 / 20.96 |
+| trộn đều, không align | 53.13 / 67.35 | 53.13 / 67.35 | 52.77 / 66.99 | 52.29 / 66.51 | 16.39 / 21.45 |
+| trộn đều + align | 68.43 / 66.75 | 68.43 / 66.75 | 68.19 / 66.87 | 68.92 / 66.51 | 18.07 / 20.84 |
+
+- QGTM không phân hóa task: alpha trung bình luôn là 1/t (ví dụ 0.1997 đến 0.2002 khi t = 5) và độ chính xác định tuyến 17.7 đến 22% (ngẫu nhiên là 20 đến 25%). Vì vậy router bằng trộn đều đến hai chữ số thập phân. Cấu hình huấn luyện là `include_current_fused`; chế độ đúng bài gốc `historical_only` chưa được thử.
+- Gộp trung bình một lượt chỉ lệch tối đa 0.55 điểm (đầu phân loại) và 0.81 điểm (NCM) so với T lượt trên mọi task và mọi run, với chi phí suy luận giảm T lần.
+- GlobalNorm không hơn trung bình một cách nhất quán (chênh từ -1.6 đến +0.7). Mệnh đề B (tổng chuẩn hóa giữ phần task mới tốt hơn) chưa được ủng hộ ở đây. Phép tổng không chuẩn hóa sụp đổ (16 đến 19%), nên cần có chuẩn hóa hoặc chia theo t.
+- Hạn chế: 1 seed, 5 task, một tập dữ liệu; đầu phân loại được huấn luyện trên đặc trưng trộn T lượt, nên gộp một lượt không bị thiệt hơn trong cách đánh giá này chưa có nghĩa là huấn luyện thẳng theo luật gộp sẽ không tốt hơn.
+

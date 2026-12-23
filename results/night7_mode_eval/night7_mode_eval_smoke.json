@@ -1,0 +1,7 @@
+{
+  "smoke_ok": {
+    "ina_base_align_castats_modeeval_smoke": true,
+    "ina_base_modeeval_smoke": true,
+    "ina_base_quantum_modeeval_smoke": true
+  }
+}

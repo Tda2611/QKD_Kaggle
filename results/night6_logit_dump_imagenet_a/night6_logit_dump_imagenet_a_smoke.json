@@ -1,0 +1,7 @@
+{
+  "smoke_ok": {
+    "ina_base_align_castats_logitdump_smoke": true,
+    "ina_base_logitdump_smoke": true,
+    "ina_bottleneck_logitdump_smoke": true
+  }
+}

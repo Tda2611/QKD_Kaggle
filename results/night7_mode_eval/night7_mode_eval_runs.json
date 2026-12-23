@@ -1,0 +1,17 @@
+{
+  "ina_base_quantum_modeeval_5task": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 6671.449273586273
+  },
+  "ina_base_modeeval_5task": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 6652.002368927002
+  },
+  "ina_base_align_castats_modeeval_5task": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 6934.780137300491
+  }
+}

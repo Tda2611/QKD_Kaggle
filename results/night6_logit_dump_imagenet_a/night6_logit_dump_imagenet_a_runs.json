@@ -1,0 +1,17 @@
+{
+  "ina_base_logitdump_3task": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 1855.8726518154144
+  },
+  "ina_base_align_castats_logitdump_3task": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 1972.5309500694275
+  },
+  "ina_bottleneck_logitdump_3task": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 1626.9128711223602
+  }
+}
