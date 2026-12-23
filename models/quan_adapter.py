@@ -46,6 +46,7 @@ class Learner(BaseLearner):
         self.sparsity_mode = args.get("sparsity_mode", "paper_exact")
         self.classifier_alignment = args.get("classifier_alignment", True)
         self.ca_stats_consistent = bool(args.get("ca_stats_consistent", False))
+        self.ca_head_only = bool(args.get("ca_head_only", False))
         if self.ca_stats_consistent and not self.paper_qkd:
             raise ValueError("ca_stats_consistent requires method_variant=paper_qkd")
         self.lca_lambda = float(args.get("lca_lambda", 0.0))
@@ -1233,11 +1234,27 @@ class Learner(BaseLearner):
                     self.cls_cov[class_idx] = cluster_vars
 
 
+    def _ca_trainable_params(self, model):
+        """Parameters updated by classifier alignment.
+
+        ca_head_only=False (default, keeps earlier results): every trainable parameter whose name has no
+        'adapter' (this can include the QGTM router when it is trainable).
+        ca_head_only=True: only the classifier head; adapters and router stay untouched (the alignment
+        replay feeds pseudo-features through fc_only, so only the head can receive a meaningful gradient).
+        """
+        if not self.ca_head_only:
+            return [p for n, p in model.named_parameters() if p.requires_grad and 'adapter' not in n]
+        params = [p for n, p in model.named_parameters()
+                  if p.requires_grad and (n.startswith('backbone.head.') or n.startswith('head.'))]
+        if not params:
+            raise RuntimeError("ca_head_only: no trainable head parameters found")
+        return params
+
     def classifer_align(self, model):
         model.train()
 
         run_epochs = self.crct_epochs
-        param_list = [p for n, p in model.named_parameters() if p.requires_grad and 'adapter' not in n]
+        param_list = self._ca_trainable_params(model)
         network_params = [{'params': param_list, 'lr': self.ca_lr, 'weight_decay': self.weight_decay}]
         optimizer = optim.SGD(network_params, lr=self.ca_lr, momentum=0.9, weight_decay=5e-4)
         scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer=optimizer, T_max=run_epochs)
