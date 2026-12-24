@@ -1,0 +1,532 @@
+2026-12-24 14:49:32,658 [trainer.py] => config: exps/ina/ina_headonly_align_3task.json
+2026-12-24 14:49:32,658 [trainer.py] => exp: task1/align-mote/anchor/20
+2026-12-24 14:49:32,658 [trainer.py] => prefix: ina_headonly_align_3task
+2026-12-24 14:49:32,658 [trainer.py] => dataset: imageneta
+2026-12-24 14:49:32,658 [trainer.py] => memory_size: 0
+2026-12-24 14:49:32,658 [trainer.py] => memory_per_class: 0
+2026-12-24 14:49:32,658 [trainer.py] => fixed_memory: False
+2026-12-24 14:49:32,658 [trainer.py] => shuffle: True
+2026-12-24 14:49:32,658 [trainer.py] => init_cls: 20
+2026-12-24 14:49:32,658 [trainer.py] => increment: 20
+2026-12-24 14:49:32,658 [trainer.py] => model_name: quan_adapter
+2026-12-24 14:49:32,658 [trainer.py] => method_variant: paper_qkd
+2026-12-24 14:49:32,658 [trainer.py] => backbone_type: vit_base_patch16_224_in21k_quan_adapter
+2026-12-24 14:49:32,658 [trainer.py] => adapter_type: quanta
+2026-12-24 14:49:32,658 [trainer.py] => quanta_tensor_dims: [8, 8, 12]
+2026-12-24 14:49:32,658 [trainer.py] => quanta_gate_pairs: [[0, 1], [1, 2], [0, 2]]
+2026-12-24 14:49:32,658 [trainer.py] => quanta_dropout: 0.1
+2026-12-24 14:49:32,658 [trainer.py] => quanta_init_std: 0.02
+2026-12-24 14:49:32,658 [trainer.py] => device: [device(type='cuda', index=0)]
+2026-12-24 14:49:32,658 [trainer.py] => seed: 1993
+2026-12-24 14:49:32,659 [trainer.py] => epochs: 20
+2026-12-24 14:49:32,659 [trainer.py] => init_lr: 0.05
+2026-12-24 14:49:32,659 [trainer.py] => batch_size: 32
+2026-12-24 14:49:32,659 [trainer.py] => weight_decay: 0.0005
+2026-12-24 14:49:32,659 [trainer.py] => min_lr: 0
+2026-12-24 14:49:32,659 [trainer.py] => optimizer: sgd
+2026-12-24 14:49:32,659 [trainer.py] => scheduler: cosine
+2026-12-24 14:49:32,659 [trainer.py] => init_milestones: [10]
+2026-12-24 14:49:32,659 [trainer.py] => init_lr_decay: 0.1
+2026-12-24 14:49:32,659 [trainer.py] => pretrained: True
+2026-12-24 14:49:32,659 [trainer.py] => drop: 0.0
+2026-12-24 14:49:32,659 [trainer.py] => drop_path: 0.0
+2026-12-24 14:49:32,659 [trainer.py] => ffn_num: 64
+2026-12-24 14:49:32,659 [trainer.py] => n_qubits: 3
+2026-12-24 14:49:32,659 [trainer.py] => quantum_layers: 3
+2026-12-24 14:49:32,659 [trainer.py] => svd_dim: 12
+2026-12-24 14:49:32,659 [trainer.py] => task_representation_mode: functional
+2026-12-24 14:49:32,659 [trainer.py] => qgtm_score_scale: 1.0
+2026-12-24 14:49:32,659 [trainer.py] => lambda_kd: 1.0
+2026-12-24 14:49:32,659 [trainer.py] => lambda_sparse: 0.05
+2026-12-24 14:49:32,659 [trainer.py] => lambda_route: 0.0
+2026-12-24 14:49:32,659 [trainer.py] => qgtm_temperature: 1.0
+2026-12-24 14:49:32,659 [trainer.py] => kd_temperature: 1.0
+2026-12-24 14:49:32,659 [trainer.py] => sparsity_mode: paper_exact
+2026-12-24 14:49:32,659 [trainer.py] => routing_controller: uniform
+2026-12-24 14:49:32,659 [trainer.py] => training_routing: include_current_fused
+2026-12-24 14:49:32,659 [trainer.py] => inference_routing: weighted_fusion
+2026-12-24 14:49:32,659 [trainer.py] => classifier_alignment: True
+2026-12-24 14:49:32,659 [trainer.py] => max_tasks_to_run: 3
+2026-12-24 14:49:32,659 [trainer.py] => benchmark_inference: False
+2026-12-24 14:49:32,659 [trainer.py] => quantum_epochs: 10
+2026-12-24 14:49:32,659 [trainer.py] => crct_epochs: 30
+2026-12-24 14:49:32,659 [trainer.py] => ca_lr: 0.005
+2026-12-24 14:49:32,659 [trainer.py] => ca_storage_efficient_method: covariance
+2026-12-24 14:49:32,659 [trainer.py] => ca_storage_efficient_method_choices: ['covariance', 'multi-centroid', 'variance']
+2026-12-24 14:49:32,659 [trainer.py] => n_centroids: 10
+2026-12-24 14:49:32,659 [trainer.py] => print_forget: True
+2026-12-24 14:49:32,659 [trainer.py] => log_ncm: True
+2026-12-24 14:49:32,660 [trainer.py] => quanta_scale: 0.1
+2026-12-24 14:49:32,660 [trainer.py] => ca_stats_consistent: False
+2026-12-24 14:49:32,660 [trainer.py] => log_mode_eval: False
+2026-12-24 14:49:32,660 [trainer.py] => adaptation_mode: headonly
+2026-12-24 14:49:35,122 [data_manager.py] => [168, 136, 51, 9, 183, 101, 171, 99, 42, 159, 191, 70, 16, 188, 27, 10, 175, 26, 68, 187, 98, 6, 85, 35, 112, 43, 100, 0, 103, 181, 88, 59, 4, 2, 116, 174, 94, 80, 106, 1, 147, 17, 141, 131, 72, 23, 173, 54, 197, 118, 87, 32, 79, 104, 91, 19, 135, 107, 178, 36, 11, 199, 142, 8, 122, 3, 28, 57, 153, 172, 190, 56, 49, 44, 97, 62, 151, 169, 194, 55, 192, 12, 189, 78, 66, 180, 15, 137, 109, 134, 92, 119, 126, 52, 170, 40, 148, 65, 144, 64, 138, 45, 77, 89, 154, 90, 71, 193, 74, 30, 113, 143, 96, 84, 67, 50, 186, 156, 69, 21, 18, 111, 108, 58, 125, 157, 150, 110, 182, 129, 166, 83, 81, 60, 13, 165, 14, 176, 63, 117, 5, 22, 145, 121, 38, 41, 82, 127, 114, 20, 31, 53, 37, 163, 196, 130, 152, 162, 86, 76, 24, 34, 184, 149, 33, 128, 198, 155, 146, 167, 139, 120, 140, 102, 47, 25, 158, 123, 46, 164, 61, 7, 115, 75, 133, 160, 105, 132, 179, 124, 48, 73, 93, 39, 95, 195, 29, 177, 185, 161]
+/usr/local/lib/python3.13/dist-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+I'm using ViT with Quantum Task Identifier and Adapters.
+Using paper-faithful QGTM with SVD task representations
+/usr/local/lib/python3.13/dist-packages/timm/models/_factory.py:175: UserWarning: Mapping deprecated model name vit_base_patch16_224_in21k to current vit_base_patch16_224.augreg_in21k.
+  model = create_fn(
+_IncompatibleKeys(missing_keys=['head.weight', 'head.bias', 'task_representation_bank.representations', 'qgtm.sample_projection.weight', 'qgtm.sample_projection.bias', 'qgtm.task_projection.weight', 'qgtm.task_projection.bias', 'qgtm.circuit.ry', 'qgtm.circuit.rz', 'cur_adapter.0.gates.0.weight', 'cur_adapter.0.gates.0.reference_weight', 'cur_adapter.0.gates.1.weight', 'cur_adapter.0.gates.1.reference_weight', 'cur_adapter.0.gates.2.weight', 'cur_adapter.0.gates.2.reference_weight', 'cur_adapter.1.gates.0.weight', 'cur_adapter.1.gates.0.reference_weight', 'cur_adapter.1.gates.1.weight', 'cur_adapter.1.gates.1.reference_weight', 'cur_adapter.1.gates.2.weight', 'cur_adapter.1.gates.2.reference_weight', 'cur_adapter.2.gates.0.weight', 'cur_adapter.2.gates.0.reference_weight', 'cur_adapter.2.gates.1.weight', 'cur_adapter.2.gates.1.reference_weight', 'cur_adapter.2.gates.2.weight', 'cur_adapter.2.gates.2.reference_weight', 'cur_adapter.3.gates.0.weight', 'cur_adapter.3.gates.0.reference_weight', 'cur_adapter.3.gates.1.weight', 'cur_adapter.3.gates.1.reference_weight', 'cur_adapter.3.gates.2.weight', 'cur_adapter.3.gates.2.reference_weight', 'cur_adapter.4.gates.0.weight', 'cur_adapter.4.gates.0.reference_weight', 'cur_adapter.4.gates.1.weight', 'cur_adapter.4.gates.1.reference_weight', 'cur_adapter.4.gates.2.weight', 'cur_adapter.4.gates.2.reference_weight', 'cur_adapter.5.gates.0.weight', 'cur_adapter.5.gates.0.reference_weight', 'cur_adapter.5.gates.1.weight', 'cur_adapter.5.gates.1.reference_weight', 'cur_adapter.5.gates.2.weight', 'cur_adapter.5.gates.2.reference_weight', 'cur_adapter.6.gates.0.weight', 'cur_adapter.6.gates.0.reference_weight', 'cur_adapter.6.gates.1.weight', 'cur_adapter.6.gates.1.reference_weight', 'cur_adapter.6.gates.2.weight', 'cur_adapter.6.gates.2.reference_weight', 'cur_adapter.7.gates.0.weight', 'cur_adapter.7.gates.0.reference_weight', 'cur_adapter.7.gates.1.weight', 'cur_adapter.7.gates.1.reference_weight', 'cur_adapter.7.gates.2.weight', 'cur_adapter.7.gates.2.reference_weight', 'cur_adapter.8.gates.0.weight', 'cur_adapter.8.gates.0.reference_weight', 'cur_adapter.8.gates.1.weight', 'cur_adapter.8.gates.1.reference_weight', 'cur_adapter.8.gates.2.weight', 'cur_adapter.8.gates.2.reference_weight', 'cur_adapter.9.gates.0.weight', 'cur_adapter.9.gates.0.reference_weight', 'cur_adapter.9.gates.1.weight', 'cur_adapter.9.gates.1.reference_weight', 'cur_adapter.9.gates.2.weight', 'cur_adapter.9.gates.2.reference_weight', 'cur_adapter.10.gates.0.weight', 'cur_adapter.10.gates.0.reference_weight', 'cur_adapter.10.gates.1.weight', 'cur_adapter.10.gates.1.reference_weight', 'cur_adapter.10.gates.2.weight', 'cur_adapter.10.gates.2.reference_weight', 'cur_adapter.11.gates.0.weight', 'cur_adapter.11.gates.0.reference_weight', 'cur_adapter.11.gates.1.weight', 'cur_adapter.11.gates.1.reference_weight', 'cur_adapter.11.gates.2.weight', 'cur_adapter.11.gates.2.reference_weight'], unexpected_keys=[])
+2026-12-24 14:49:38,881 [quan_adapter.py] => 86,227,424 model total parameters.
+2026-12-24 14:49:38,882 [quan_adapter.py] => 428,768 model training parameters.
+2026-12-24 14:49:38,883 [quan_adapter.py] => head.weight: 153600
+2026-12-24 14:49:38,883 [quan_adapter.py] => head.bias: 200
+2026-12-24 14:49:38,883 [quan_adapter.py] => qgtm.sample_projection.weight: 2304
+2026-12-24 14:49:38,883 [quan_adapter.py] => qgtm.sample_projection.bias: 3
+2026-12-24 14:49:38,883 [quan_adapter.py] => qgtm.task_projection.weight: 2304
+2026-12-24 14:49:38,883 [quan_adapter.py] => qgtm.task_projection.bias: 3
+2026-12-24 14:49:38,883 [quan_adapter.py] => qgtm.circuit.ry: 9
+2026-12-24 14:49:38,883 [quan_adapter.py] => qgtm.circuit.rz: 9
+2026-12-24 14:49:38,883 [quan_adapter.py] => cur_adapter.0.gates.0.weight: 4096
+2026-12-24 14:49:38,883 [quan_adapter.py] => cur_adapter.0.gates.1.weight: 9216
+2026-12-24 14:49:38,883 [quan_adapter.py] => cur_adapter.0.gates.2.weight: 9216
+2026-12-24 14:49:38,883 [quan_adapter.py] => cur_adapter.1.gates.0.weight: 4096
+2026-12-24 14:49:38,883 [quan_adapter.py] => cur_adapter.1.gates.1.weight: 9216
+2026-12-24 14:49:38,883 [quan_adapter.py] => cur_adapter.1.gates.2.weight: 9216
+2026-12-24 14:49:38,883 [quan_adapter.py] => cur_adapter.2.gates.0.weight: 4096
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.2.gates.1.weight: 9216
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.2.gates.2.weight: 9216
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.3.gates.0.weight: 4096
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.3.gates.1.weight: 9216
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.3.gates.2.weight: 9216
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.4.gates.0.weight: 4096
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.4.gates.1.weight: 9216
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.4.gates.2.weight: 9216
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.5.gates.0.weight: 4096
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.5.gates.1.weight: 9216
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.5.gates.2.weight: 9216
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.6.gates.0.weight: 4096
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.6.gates.1.weight: 9216
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.6.gates.2.weight: 9216
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.7.gates.0.weight: 4096
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.7.gates.1.weight: 9216
+2026-12-24 14:49:38,884 [quan_adapter.py] => cur_adapter.7.gates.2.weight: 9216
+2026-12-24 14:49:38,885 [quan_adapter.py] => cur_adapter.8.gates.0.weight: 4096
+2026-12-24 14:49:38,885 [quan_adapter.py] => cur_adapter.8.gates.1.weight: 9216
+2026-12-24 14:49:38,885 [quan_adapter.py] => cur_adapter.8.gates.2.weight: 9216
+2026-12-24 14:49:38,885 [quan_adapter.py] => cur_adapter.9.gates.0.weight: 4096
+2026-12-24 14:49:38,885 [quan_adapter.py] => cur_adapter.9.gates.1.weight: 9216
+2026-12-24 14:49:38,885 [quan_adapter.py] => cur_adapter.9.gates.2.weight: 9216
+2026-12-24 14:49:38,885 [quan_adapter.py] => cur_adapter.10.gates.0.weight: 4096
+2026-12-24 14:49:38,885 [quan_adapter.py] => cur_adapter.10.gates.1.weight: 9216
+2026-12-24 14:49:38,885 [quan_adapter.py] => cur_adapter.10.gates.2.weight: 9216
+2026-12-24 14:49:38,885 [quan_adapter.py] => cur_adapter.11.gates.0.weight: 4096
+2026-12-24 14:49:38,885 [quan_adapter.py] => cur_adapter.11.gates.1.weight: 9216
+2026-12-24 14:49:38,885 [quan_adapter.py] => cur_adapter.11.gates.2.weight: 9216
+2026-12-24 14:49:38,886 [trainer.py] => All params: 86227424
+2026-12-24 14:49:38,887 [trainer.py] => Trainable params: 428768
+2026-12-24 14:49:38,887 [quan_adapter.py] => Learning on 0-20
+2026-12-24 14:49:39,005 [run_info.py] => [RUN_INFO] {"adapter_class": "QuanTAAdapter", "adapter_params_current": 270336, "adapter_params_stored_previous": 0, "adapter_type_config": "quanta", "all_params": 86227424, "backbone_params": 85957088, "config_path": "exps/ina/ina_headonly_align_3task.json", "git_commit": "162c454", "seed": 1993, "task": 0, "trainable_params": 428768}
+2026-12-24 14:49:39,005 [quan_adapter.py] => Stage 1: Training Adapter for Task 0
+
+  0%|          | 0/20 [00:00<?, ?it/s]
+Task 0, Epoch 1/20 => Loss 1.909, Train_accy 44.37, Time 9.48s, Throughput 73.95 imgs/s [CE 1.909, QKD 0.000, Sparse 0.000]:   0%|          | 0/20 [00:09<?, ?it/s]
+Task 0, Epoch 1/20 => Loss 1.909, Train_accy 44.37, Time 9.48s, Throughput 73.95 imgs/s [CE 1.909, QKD 0.000, Sparse 0.000]:   5%|▌         | 1/20 [00:09<03:00,  9.48s/it]
+Task 0, Epoch 2/20 => Loss 0.552, Train_accy 84.31, Time 9.21s, Throughput 76.08 imgs/s [CE 0.552, QKD 0.000, Sparse 0.000]:   5%|▌         | 1/20 [00:18<03:00,  9.48s/it]
+Task 0, Epoch 2/20 => Loss 0.552, Train_accy 84.31, Time 9.21s, Throughput 76.08 imgs/s [CE 0.552, QKD 0.000, Sparse 0.000]:  10%|█         | 2/20 [00:18<02:47,  9.32s/it]
+Task 0, Epoch 3/20 => Loss 0.385, Train_accy 89.73, Time 9.51s, Throughput 73.73 imgs/s [CE 0.385, QKD 0.000, Sparse 0.000]:  10%|█         | 2/20 [00:28<02:47,  9.32s/it]
+Task 0, Epoch 3/20 => Loss 0.385, Train_accy 89.73, Time 9.51s, Throughput 73.73 imgs/s [CE 0.385, QKD 0.000, Sparse 0.000]:  15%|█▌        | 3/20 [00:28<02:39,  9.41s/it]
+Task 0, Epoch 4/20 => Loss 0.297, Train_accy 92.01, Time 9.53s, Throughput 73.59 imgs/s [CE 0.297, QKD 0.000, Sparse 0.000]:  15%|█▌        | 3/20 [00:37<02:39,  9.41s/it]
+Task 0, Epoch 4/20 => Loss 0.297, Train_accy 92.01, Time 9.53s, Throughput 73.59 imgs/s [CE 0.297, QKD 0.000, Sparse 0.000]:  20%|██        | 4/20 [00:37<02:31,  9.45s/it]
+Task 0, Epoch 5/20 => Loss 0.258, Train_accy 91.87, Time 9.26s, Throughput 75.72 imgs/s [CE 0.258, QKD 0.000, Sparse 0.000]:  20%|██        | 4/20 [00:46<02:31,  9.45s/it]
+Task 0, Epoch 5/20 => Loss 0.258, Train_accy 91.87, Time 9.26s, Throughput 75.72 imgs/s [CE 0.258, QKD 0.000, Sparse 0.000]:  25%|██▌       | 5/20 [00:46<02:20,  9.38s/it]
+Task 0, Epoch 6/20 => Loss 0.198, Train_accy 93.58, Time 9.05s, Throughput 77.43 imgs/s [CE 0.198, QKD 0.000, Sparse 0.000]:  25%|██▌       | 5/20 [00:56<02:20,  9.38s/it]
+Task 0, Epoch 6/20 => Loss 0.198, Train_accy 93.58, Time 9.05s, Throughput 77.43 imgs/s [CE 0.198, QKD 0.000, Sparse 0.000]:  30%|███       | 6/20 [00:56<02:09,  9.27s/it]
+Task 0, Epoch 7/20 => Loss 0.238, Train_accy 93.30, Time 8.90s, Throughput 78.73 imgs/s [CE 0.238, QKD 0.000, Sparse 0.000]:  30%|███       | 6/20 [01:04<02:09,  9.27s/it]
+Task 0, Epoch 7/20 => Loss 0.238, Train_accy 93.30, Time 8.90s, Throughput 78.73 imgs/s [CE 0.238, QKD 0.000, Sparse 0.000]:  35%|███▌      | 7/20 [01:04<01:58,  9.15s/it]
+Task 0, Epoch 8/20 => Loss 0.180, Train_accy 95.58, Time 8.83s, Throughput 79.37 imgs/s [CE 0.180, QKD 0.000, Sparse 0.000]:  35%|███▌      | 7/20 [01:13<01:58,  9.15s/it]
+Task 0, Epoch 8/20 => Loss 0.180, Train_accy 95.58, Time 8.83s, Throughput 79.37 imgs/s [CE 0.180, QKD 0.000, Sparse 0.000]:  40%|████      | 8/20 [01:13<01:48,  9.05s/it]
+Task 0, Epoch 9/20 => Loss 0.181, Train_accy 94.86, Time 8.87s, Throughput 79.03 imgs/s [CE 0.181, QKD 0.000, Sparse 0.000]:  40%|████      | 8/20 [01:22<01:48,  9.05s/it]
+Task 0, Epoch 9/20 => Loss 0.181, Train_accy 94.86, Time 8.87s, Throughput 79.03 imgs/s [CE 0.181, QKD 0.000, Sparse 0.000]:  45%|████▌     | 9/20 [01:22<01:38,  8.99s/it]
+Task 0, Epoch 10/20 => Loss 0.186, Train_accy 94.15, Time 8.94s, Throughput 78.44 imgs/s [CE 0.186, QKD 0.000, Sparse 0.000]:  45%|████▌     | 9/20 [01:31<01:38,  8.99s/it]
+Task 0, Epoch 10/20 => Loss 0.186, Train_accy 94.15, Time 8.94s, Throughput 78.44 imgs/s [CE 0.186, QKD 0.000, Sparse 0.000]:  50%|█████     | 10/20 [01:31<01:29,  8.98s/it]
+Task 0, Epoch 11/20 => Loss 0.176, Train_accy 94.86, Time 9.02s, Throughput 77.71 imgs/s [CE 0.176, QKD 0.000, Sparse 0.000]:  50%|█████     | 10/20 [01:40<01:29,  8.98s/it]
+Task 0, Epoch 11/20 => Loss 0.176, Train_accy 94.86, Time 9.02s, Throughput 77.71 imgs/s [CE 0.176, QKD 0.000, Sparse 0.000]:  55%|█████▌    | 11/20 [01:40<01:20,  8.99s/it]
+Task 0, Epoch 12/20 => Loss 0.126, Train_accy 96.15, Time 9.07s, Throughput 77.30 imgs/s [CE 0.126, QKD 0.000, Sparse 0.000]:  55%|█████▌    | 11/20 [01:49<01:20,  8.99s/it]
+Task 0, Epoch 12/20 => Loss 0.126, Train_accy 96.15, Time 9.07s, Throughput 77.30 imgs/s [CE 0.126, QKD 0.000, Sparse 0.000]:  60%|██████    | 12/20 [01:49<01:12,  9.01s/it]
+Task 0, Epoch 13/20 => Loss 0.162, Train_accy 94.44, Time 9.09s, Throughput 77.09 imgs/s [CE 0.162, QKD 0.000, Sparse 0.000]:  60%|██████    | 12/20 [01:58<01:12,  9.01s/it]
+Task 0, Epoch 13/20 => Loss 0.162, Train_accy 94.44, Time 9.09s, Throughput 77.09 imgs/s [CE 0.162, QKD 0.000, Sparse 0.000]:  65%|██████▌   | 13/20 [01:58<01:03,  9.04s/it]
+Task 0, Epoch 14/20 => Loss 0.172, Train_accy 95.15, Time 9.10s, Throughput 77.06 imgs/s [CE 0.172, QKD 0.000, Sparse 0.000]:  65%|██████▌   | 13/20 [02:07<01:03,  9.04s/it]
+Task 0, Epoch 14/20 => Loss 0.172, Train_accy 95.15, Time 9.10s, Throughput 77.06 imgs/s [CE 0.172, QKD 0.000, Sparse 0.000]:  70%|███████   | 14/20 [02:07<00:54,  9.06s/it]
+Task 0, Epoch 15/20 => Loss 0.122, Train_accy 96.43, Time 9.02s, Throughput 77.68 imgs/s [CE 0.122, QKD 0.000, Sparse 0.000]:  70%|███████   | 14/20 [02:16<00:54,  9.06s/it]
+Task 0, Epoch 15/20 => Loss 0.122, Train_accy 96.43, Time 9.02s, Throughput 77.68 imgs/s [CE 0.122, QKD 0.000, Sparse 0.000]:  75%|███████▌  | 15/20 [02:16<00:45,  9.05s/it]
+Task 0, Epoch 16/20 => Loss 0.128, Train_accy 96.86, Time 8.96s, Throughput 78.26 imgs/s [CE 0.128, QKD 0.000, Sparse 0.000]:  75%|███████▌  | 15/20 [02:25<00:45,  9.05s/it]
+Task 0, Epoch 16/20 => Loss 0.128, Train_accy 96.86, Time 8.96s, Throughput 78.26 imgs/s [CE 0.128, QKD 0.000, Sparse 0.000]:  80%|████████  | 16/20 [02:25<00:36,  9.02s/it]
+Task 0, Epoch 17/20 => Loss 0.139, Train_accy 96.43, Time 8.99s, Throughput 78.02 imgs/s [CE 0.139, QKD 0.000, Sparse 0.000]:  80%|████████  | 16/20 [02:34<00:36,  9.02s/it]
+Task 0, Epoch 17/20 => Loss 0.139, Train_accy 96.43, Time 8.99s, Throughput 78.02 imgs/s [CE 0.139, QKD 0.000, Sparse 0.000]:  85%|████████▌ | 17/20 [02:34<00:27,  9.01s/it]
+Task 0, Epoch 18/20 => Loss 0.127, Train_accy 96.72, Time 8.95s, Throughput 78.34 imgs/s [CE 0.127, QKD 0.000, Sparse 0.000]:  85%|████████▌ | 17/20 [02:43<00:27,  9.01s/it]
+Task 0, Epoch 18/20 => Loss 0.127, Train_accy 96.72, Time 8.95s, Throughput 78.34 imgs/s [CE 0.127, QKD 0.000, Sparse 0.000]:  90%|█████████ | 18/20 [02:43<00:17,  8.99s/it]
+Task 0, Epoch 19/20 => Loss 0.147, Train_accy 96.29, Time 8.99s, Throughput 78.02 imgs/s [CE 0.147, QKD 0.000, Sparse 0.000]:  90%|█████████ | 18/20 [02:52<00:17,  8.99s/it]
+Task 0, Epoch 19/20 => Loss 0.147, Train_accy 96.29, Time 8.99s, Throughput 78.02 imgs/s [CE 0.147, QKD 0.000, Sparse 0.000]:  95%|█████████▌| 19/20 [02:52<00:08,  8.99s/it]
+Task 0, Epoch 20/20 => Loss 0.110, Train_accy 96.72, Time 8.97s, Throughput 78.19 imgs/s [CE 0.110, QKD 0.000, Sparse 0.000]:  95%|█████████▌| 19/20 [03:01<00:08,  8.99s/it]
+Task 0, Epoch 20/20 => Loss 0.110, Train_accy 96.72, Time 8.97s, Throughput 78.19 imgs/s [CE 0.110, QKD 0.000, Sparse 0.000]: 100%|██████████| 20/20 [03:01<00:00,  8.98s/it]
+Task 0, Epoch 20/20 => Loss 0.110, Train_accy 96.72, Time 8.97s, Throughput 78.19 imgs/s [CE 0.110, QKD 0.000, Sparse 0.000]: 100%|██████████| 20/20 [03:01<00:00,  9.09s/it]
+2026-12-24 14:52:40,748 [quan_adapter.py] => Task 0, Epoch 20/20 => Loss 0.110, Train_accy 96.72, Time 8.97s, Throughput 78.19 imgs/s [CE 0.110, QKD 0.000, Sparse 0.000]
+2026-12-24 14:52:40,749 [quan_adapter.py] => [ADAPTER TRAINING] Avg Epoch Time: 9.09s, Avg Throughput: 77.19 imgs/s
+2026-12-24 14:52:40,749 [quan_adapter.py] => ================================================================================
+2026-12-24 14:52:40,749 [quan_adapter.py] => [COMPONENT-LEVEL RUNTIME BREAKDOWN] Task 0 - Adapter Training
+2026-12-24 14:52:40,749 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-24 14:52:40,749 [quan_adapter.py] =>   backbone_forward         :    0.000s per epoch
+2026-12-24 14:52:40,749 [quan_adapter.py] =>   adapter_forward          :    8.321s per epoch
+2026-12-24 14:52:40,749 [quan_adapter.py] =>   loss_computation         :    0.017s per epoch
+2026-12-24 14:52:40,749 [quan_adapter.py] =>   backward                 :    0.021s per epoch
+2026-12-24 14:52:40,749 [quan_adapter.py] =>   optimizer_step           :    0.009s per epoch
+2026-12-24 14:52:40,749 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-24 14:52:40,750 [quan_adapter.py] =>   backbone_forward         :   0.00%
+2026-12-24 14:52:40,750 [quan_adapter.py] =>   adapter_forward          :  99.44%
+2026-12-24 14:52:40,750 [quan_adapter.py] =>   loss_computation         :   0.20%
+2026-12-24 14:52:40,750 [quan_adapter.py] =>   backward                 :   0.25%
+2026-12-24 14:52:40,750 [quan_adapter.py] =>   optimizer_step           :   0.11%
+2026-12-24 14:52:40,750 [quan_adapter.py] => ================================================================================
+2026-12-24 14:53:10,786 [quan_adapter.py] => NCM_DIAG task 0: {'ncm_acc': 77.654, 'ncm_new': 77.654}
+2026-12-24 14:53:10,787 [quan_adapter.py] => ============================================================
+2026-12-24 14:53:10,787 [quan_adapter.py] => [TRAINING PERFORMANCE] Task 0
+2026-12-24 14:53:10,787 [quan_adapter.py] =>   Adapter Training Time: 181.74s
+2026-12-24 14:53:10,788 [quan_adapter.py] =>   Quantum Training Time: 0.00s
+2026-12-24 14:53:10,788 [quan_adapter.py] =>   Total Training Time: 211.78s
+2026-12-24 14:53:10,788 [quan_adapter.py] =>   Peak Memory (Training): 1.099 GB
+2026-12-24 14:53:10,788 [quan_adapter.py] => ============================================================
+2026-12-24 14:53:14,354 [quan_adapter.py] => Task correct: 97.76536312849161
+2026-12-24 14:53:14,355 [quan_adapter.py] => Task acc: 77.6536312849162
+2026-12-24 14:53:14,356 [trainer.py] => No NME accuracy.
+2026-12-24 14:53:14,356 [trainer.py] => CNN: {'total': np.float64(77.09), '00-19': np.float64(77.09), 'old': 0, 'new': np.float64(77.09)}
+2026-12-24 14:53:14,356 [trainer.py] => CNN top1 curve: [np.float64(77.09)]
+2026-12-24 14:53:14,356 [trainer.py] => CNN top5 curve: [np.float64(91.62)]
+
+Average Accuracy (CNN): 77.09
+2026-12-24 14:53:14,356 [trainer.py] => Average Accuracy (CNN): 77.09 
+
+2026-12-24 14:53:14,357 [trainer.py] => All params: 86227424
+2026-12-24 14:53:14,358 [trainer.py] => Trainable params: 428768
+2026-12-24 14:53:14,358 [quan_adapter.py] => Learning on 20-40
+2026-12-24 14:53:14,370 [run_info.py] => [RUN_INFO] {"adapter_class": "QuanTAAdapter", "adapter_params_current": 270336, "adapter_params_stored_previous": 0, "adapter_type_config": "quanta", "all_params": 86227424, "backbone_params": 85957088, "config_path": "exps/ina/ina_headonly_align_3task.json", "git_commit": "162c454", "seed": 1993, "task": 1, "trainable_params": 428768}
+2026-12-24 14:53:14,370 [quan_adapter.py] => Stage 1: Training Adapter for Task 1
+
+  0%|          | 0/20 [00:00<?, ?it/s]
+Task 1, Epoch 1/20 => Loss 1.941, Train_accy 45.01, Time 10.02s, Throughput 76.05 imgs/s [CE 1.941, QKD 0.000, Sparse 0.000]:   0%|          | 0/20 [00:10<?, ?it/s]
+Task 1, Epoch 1/20 => Loss 1.941, Train_accy 45.01, Time 10.02s, Throughput 76.05 imgs/s [CE 1.941, QKD 0.000, Sparse 0.000]:   5%|▌         | 1/20 [00:10<03:10, 10.02s/it]
+Task 1, Epoch 2/20 => Loss 0.674, Train_accy 79.00, Time 9.96s, Throughput 76.49 imgs/s [CE 0.674, QKD 0.000, Sparse 0.000]:   5%|▌         | 1/20 [00:19<03:10, 10.02s/it] 
+Task 1, Epoch 2/20 => Loss 0.674, Train_accy 79.00, Time 9.96s, Throughput 76.49 imgs/s [CE 0.674, QKD 0.000, Sparse 0.000]:  10%|█         | 2/20 [00:19<02:59,  9.99s/it]
+Task 1, Epoch 3/20 => Loss 0.364, Train_accy 90.29, Time 9.87s, Throughput 77.17 imgs/s [CE 0.364, QKD 0.000, Sparse 0.000]:  10%|█         | 2/20 [00:29<02:59,  9.99s/it]
+Task 1, Epoch 3/20 => Loss 0.364, Train_accy 90.29, Time 9.87s, Throughput 77.17 imgs/s [CE 0.364, QKD 0.000, Sparse 0.000]:  15%|█▌        | 3/20 [00:29<02:48,  9.94s/it]
+Task 1, Epoch 4/20 => Loss 0.353, Train_accy 90.42, Time 9.83s, Throughput 77.51 imgs/s [CE 0.353, QKD 0.000, Sparse 0.000]:  15%|█▌        | 3/20 [00:39<02:48,  9.94s/it]
+Task 1, Epoch 4/20 => Loss 0.353, Train_accy 90.42, Time 9.83s, Throughput 77.51 imgs/s [CE 0.353, QKD 0.000, Sparse 0.000]:  20%|██        | 4/20 [00:39<02:38,  9.89s/it]
+Task 1, Epoch 5/20 => Loss 0.336, Train_accy 90.03, Time 9.81s, Throughput 77.70 imgs/s [CE 0.336, QKD 0.000, Sparse 0.000]:  20%|██        | 4/20 [00:49<02:38,  9.89s/it]
+Task 1, Epoch 5/20 => Loss 0.336, Train_accy 90.03, Time 9.81s, Throughput 77.70 imgs/s [CE 0.336, QKD 0.000, Sparse 0.000]:  25%|██▌       | 5/20 [00:49<02:27,  9.86s/it]
+Task 1, Epoch 6/20 => Loss 0.265, Train_accy 92.13, Time 9.76s, Throughput 78.04 imgs/s [CE 0.265, QKD 0.000, Sparse 0.000]:  25%|██▌       | 5/20 [00:59<02:27,  9.86s/it]
+Task 1, Epoch 6/20 => Loss 0.265, Train_accy 92.13, Time 9.76s, Throughput 78.04 imgs/s [CE 0.265, QKD 0.000, Sparse 0.000]:  30%|███       | 6/20 [00:59<02:17,  9.83s/it]
+Task 1, Epoch 7/20 => Loss 0.315, Train_accy 89.90, Time 9.80s, Throughput 77.73 imgs/s [CE 0.315, QKD 0.000, Sparse 0.000]:  30%|███       | 6/20 [01:09<02:17,  9.83s/it]
+Task 1, Epoch 7/20 => Loss 0.315, Train_accy 89.90, Time 9.80s, Throughput 77.73 imgs/s [CE 0.315, QKD 0.000, Sparse 0.000]:  35%|███▌      | 7/20 [01:09<02:07,  9.82s/it]
+Task 1, Epoch 8/20 => Loss 0.197, Train_accy 95.28, Time 9.72s, Throughput 78.39 imgs/s [CE 0.197, QKD 0.000, Sparse 0.000]:  35%|███▌      | 7/20 [01:18<02:07,  9.82s/it]
+Task 1, Epoch 8/20 => Loss 0.197, Train_accy 95.28, Time 9.72s, Throughput 78.39 imgs/s [CE 0.197, QKD 0.000, Sparse 0.000]:  40%|████      | 8/20 [01:18<01:57,  9.79s/it]
+Task 1, Epoch 9/20 => Loss 0.240, Train_accy 92.78, Time 9.75s, Throughput 78.12 imgs/s [CE 0.240, QKD 0.000, Sparse 0.000]:  40%|████      | 8/20 [01:28<01:57,  9.79s/it]
+Task 1, Epoch 9/20 => Loss 0.240, Train_accy 92.78, Time 9.75s, Throughput 78.12 imgs/s [CE 0.240, QKD 0.000, Sparse 0.000]:  45%|████▌     | 9/20 [01:28<01:47,  9.78s/it]
+Task 1, Epoch 10/20 => Loss 0.178, Train_accy 95.41, Time 9.81s, Throughput 77.68 imgs/s [CE 0.178, QKD 0.000, Sparse 0.000]:  45%|████▌     | 9/20 [01:38<01:47,  9.78s/it]
+Task 1, Epoch 10/20 => Loss 0.178, Train_accy 95.41, Time 9.81s, Throughput 77.68 imgs/s [CE 0.178, QKD 0.000, Sparse 0.000]:  50%|█████     | 10/20 [01:38<01:37,  9.79s/it]
+Task 1, Epoch 11/20 => Loss 0.220, Train_accy 94.23, Time 9.75s, Throughput 78.12 imgs/s [CE 0.220, QKD 0.000, Sparse 0.000]:  50%|█████     | 10/20 [01:48<01:37,  9.79s/it]
+Task 1, Epoch 11/20 => Loss 0.220, Train_accy 94.23, Time 9.75s, Throughput 78.12 imgs/s [CE 0.220, QKD 0.000, Sparse 0.000]:  55%|█████▌    | 11/20 [01:48<01:28,  9.78s/it]
+Task 1, Epoch 12/20 => Loss 0.144, Train_accy 96.72, Time 9.80s, Throughput 77.73 imgs/s [CE 0.144, QKD 0.000, Sparse 0.000]:  55%|█████▌    | 11/20 [01:57<01:28,  9.78s/it]
+Task 1, Epoch 12/20 => Loss 0.144, Train_accy 96.72, Time 9.80s, Throughput 77.73 imgs/s [CE 0.144, QKD 0.000, Sparse 0.000]:  60%|██████    | 12/20 [01:57<01:18,  9.79s/it]
+Task 1, Epoch 13/20 => Loss 0.178, Train_accy 94.88, Time 9.80s, Throughput 77.78 imgs/s [CE 0.178, QKD 0.000, Sparse 0.000]:  60%|██████    | 12/20 [02:07<01:18,  9.79s/it]
+Task 1, Epoch 13/20 => Loss 0.178, Train_accy 94.88, Time 9.80s, Throughput 77.78 imgs/s [CE 0.178, QKD 0.000, Sparse 0.000]:  65%|██████▌   | 13/20 [02:07<01:08,  9.79s/it]
+Task 1, Epoch 14/20 => Loss 0.180, Train_accy 94.23, Time 9.83s, Throughput 77.53 imgs/s [CE 0.180, QKD 0.000, Sparse 0.000]:  65%|██████▌   | 13/20 [02:17<01:08,  9.79s/it]
+Task 1, Epoch 14/20 => Loss 0.180, Train_accy 94.23, Time 9.83s, Throughput 77.53 imgs/s [CE 0.180, QKD 0.000, Sparse 0.000]:  70%|███████   | 14/20 [02:17<00:58,  9.80s/it]
+Task 1, Epoch 15/20 => Loss 0.190, Train_accy 95.28, Time 9.84s, Throughput 77.43 imgs/s [CE 0.190, QKD 0.000, Sparse 0.000]:  70%|███████   | 14/20 [02:27<00:58,  9.80s/it]
+Task 1, Epoch 15/20 => Loss 0.190, Train_accy 95.28, Time 9.84s, Throughput 77.43 imgs/s [CE 0.190, QKD 0.000, Sparse 0.000]:  75%|███████▌  | 15/20 [02:27<00:49,  9.81s/it]
+Task 1, Epoch 16/20 => Loss 0.134, Train_accy 96.98, Time 9.88s, Throughput 77.16 imgs/s [CE 0.134, QKD 0.000, Sparse 0.000]:  75%|███████▌  | 15/20 [02:37<00:49,  9.81s/it]
+Task 1, Epoch 16/20 => Loss 0.134, Train_accy 96.98, Time 9.88s, Throughput 77.16 imgs/s [CE 0.134, QKD 0.000, Sparse 0.000]:  80%|████████  | 16/20 [02:37<00:39,  9.83s/it]
+Task 1, Epoch 17/20 => Loss 0.185, Train_accy 94.49, Time 9.90s, Throughput 76.95 imgs/s [CE 0.185, QKD 0.000, Sparse 0.000]:  80%|████████  | 16/20 [02:47<00:39,  9.83s/it]
+Task 1, Epoch 17/20 => Loss 0.185, Train_accy 94.49, Time 9.90s, Throughput 76.95 imgs/s [CE 0.185, QKD 0.000, Sparse 0.000]:  85%|████████▌ | 17/20 [02:47<00:29,  9.85s/it]
+Task 1, Epoch 18/20 => Loss 0.157, Train_accy 95.54, Time 9.92s, Throughput 76.82 imgs/s [CE 0.157, QKD 0.000, Sparse 0.000]:  85%|████████▌ | 17/20 [02:57<00:29,  9.85s/it]
+Task 1, Epoch 18/20 => Loss 0.157, Train_accy 95.54, Time 9.92s, Throughput 76.82 imgs/s [CE 0.157, QKD 0.000, Sparse 0.000]:  90%|█████████ | 18/20 [02:57<00:19,  9.87s/it]
+Task 1, Epoch 19/20 => Loss 0.198, Train_accy 95.01, Time 9.88s, Throughput 77.12 imgs/s [CE 0.198, QKD 0.000, Sparse 0.000]:  90%|█████████ | 18/20 [03:06<00:19,  9.87s/it]
+Task 1, Epoch 19/20 => Loss 0.198, Train_accy 95.01, Time 9.88s, Throughput 77.12 imgs/s [CE 0.198, QKD 0.000, Sparse 0.000]:  95%|█████████▌| 19/20 [03:06<00:09,  9.88s/it]
+Task 1, Epoch 20/20 => Loss 0.196, Train_accy 95.14, Time 9.86s, Throughput 77.29 imgs/s [CE 0.196, QKD 0.000, Sparse 0.000]:  95%|█████████▌| 19/20 [03:16<00:09,  9.88s/it]
+Task 1, Epoch 20/20 => Loss 0.196, Train_accy 95.14, Time 9.86s, Throughput 77.29 imgs/s [CE 0.196, QKD 0.000, Sparse 0.000]: 100%|██████████| 20/20 [03:16<00:00,  9.87s/it]
+Task 1, Epoch 20/20 => Loss 0.196, Train_accy 95.14, Time 9.86s, Throughput 77.29 imgs/s [CE 0.196, QKD 0.000, Sparse 0.000]: 100%|██████████| 20/20 [03:16<00:00,  9.84s/it]
+2026-12-24 14:56:31,192 [quan_adapter.py] => Task 1, Epoch 20/20 => Loss 0.196, Train_accy 95.14, Time 9.86s, Throughput 77.29 imgs/s [CE 0.196, QKD 0.000, Sparse 0.000]
+2026-12-24 14:56:31,192 [quan_adapter.py] => [ADAPTER TRAINING] Avg Epoch Time: 9.84s, Avg Throughput: 77.44 imgs/s
+2026-12-24 14:56:31,193 [quan_adapter.py] => ================================================================================
+2026-12-24 14:56:31,193 [quan_adapter.py] => [COMPONENT-LEVEL RUNTIME BREAKDOWN] Task 1 - Adapter Training
+2026-12-24 14:56:31,193 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-24 14:56:31,193 [quan_adapter.py] =>   backbone_forward         :    0.000s per epoch
+2026-12-24 14:56:31,193 [quan_adapter.py] =>   adapter_forward          :    9.028s per epoch
+2026-12-24 14:56:31,193 [quan_adapter.py] =>   loss_computation         :    0.016s per epoch
+2026-12-24 14:56:31,194 [quan_adapter.py] =>   backward                 :    0.024s per epoch
+2026-12-24 14:56:31,194 [quan_adapter.py] =>   optimizer_step           :    0.009s per epoch
+2026-12-24 14:56:31,194 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-24 14:56:31,194 [quan_adapter.py] =>   backbone_forward         :   0.00%
+2026-12-24 14:56:31,194 [quan_adapter.py] =>   adapter_forward          :  99.46%
+2026-12-24 14:56:31,194 [quan_adapter.py] =>   loss_computation         :   0.18%
+2026-12-24 14:56:31,195 [quan_adapter.py] =>   backward                 :   0.26%
+2026-12-24 14:56:31,195 [quan_adapter.py] =>   optimizer_step           :   0.10%
+2026-12-24 14:56:31,195 [quan_adapter.py] => ================================================================================
+
+  0%|          | 0/30 [00:00<?, ?it/s]sampled data shape:  torch.Size([6400, 768])
+
+Task 1, Epoch 1/30 => Loss 0.105, CA_accy 97.64, Time 0.31s:   0%|          | 0/30 [00:00<?, ?it/s]
+Task 1, Epoch 1/30 => Loss 0.105, CA_accy 97.64, Time 0.31s:   3%|▎         | 1/30 [00:00<00:08,  3.23it/s]
+Task 1, Epoch 2/30 => Loss 0.062, CA_accy 98.81, Time 0.23s:   3%|▎         | 1/30 [00:00<00:08,  3.23it/s]
+Task 1, Epoch 2/30 => Loss 0.062, CA_accy 98.81, Time 0.23s:   7%|▋         | 2/30 [00:00<00:07,  3.80it/s]
+Task 1, Epoch 3/30 => Loss 0.053, CA_accy 99.06, Time 0.21s:   7%|▋         | 2/30 [00:00<00:07,  3.80it/s]
+Task 1, Epoch 3/30 => Loss 0.053, CA_accy 99.06, Time 0.21s:  10%|█         | 3/30 [00:00<00:06,  4.21it/s]
+Task 1, Epoch 4/30 => Loss 0.039, CA_accy 99.28, Time 0.21s:  10%|█         | 3/30 [00:00<00:06,  4.21it/s]
+Task 1, Epoch 4/30 => Loss 0.039, CA_accy 99.28, Time 0.21s:  13%|█▎        | 4/30 [00:00<00:05,  4.43it/s]
+Task 1, Epoch 5/30 => Loss 0.034, CA_accy 99.42, Time 0.21s:  13%|█▎        | 4/30 [00:01<00:05,  4.43it/s]
+Task 1, Epoch 5/30 => Loss 0.034, CA_accy 99.42, Time 0.21s:  17%|█▋        | 5/30 [00:01<00:05,  4.58it/s]
+Task 1, Epoch 6/30 => Loss 0.029, CA_accy 99.66, Time 0.21s:  17%|█▋        | 5/30 [00:01<00:05,  4.58it/s]
+Task 1, Epoch 6/30 => Loss 0.029, CA_accy 99.66, Time 0.21s:  20%|██        | 6/30 [00:01<00:05,  4.66it/s]
+Task 1, Epoch 7/30 => Loss 0.025, CA_accy 99.75, Time 0.21s:  20%|██        | 6/30 [00:01<00:05,  4.66it/s]
+Task 1, Epoch 7/30 => Loss 0.025, CA_accy 99.75, Time 0.21s:  23%|██▎       | 7/30 [00:01<00:04,  4.72it/s]
+Task 1, Epoch 8/30 => Loss 0.026, CA_accy 99.66, Time 0.21s:  23%|██▎       | 7/30 [00:01<00:04,  4.72it/s]
+Task 1, Epoch 8/30 => Loss 0.026, CA_accy 99.66, Time 0.21s:  27%|██▋       | 8/30 [00:01<00:04,  4.75it/s]
+Task 1, Epoch 9/30 => Loss 0.021, CA_accy 99.80, Time 0.21s:  27%|██▋       | 8/30 [00:01<00:04,  4.75it/s]
+Task 1, Epoch 9/30 => Loss 0.021, CA_accy 99.80, Time 0.21s:  30%|███       | 9/30 [00:01<00:04,  4.77it/s]
+Task 1, Epoch 10/30 => Loss 0.021, CA_accy 99.77, Time 0.21s:  30%|███       | 9/30 [00:02<00:04,  4.77it/s]
+Task 1, Epoch 10/30 => Loss 0.021, CA_accy 99.77, Time 0.21s:  33%|███▎      | 10/30 [00:02<00:04,  4.76it/s]
+Task 1, Epoch 11/30 => Loss 0.020, CA_accy 99.66, Time 0.24s:  33%|███▎      | 10/30 [00:02<00:04,  4.76it/s]
+Task 1, Epoch 11/30 => Loss 0.020, CA_accy 99.66, Time 0.24s:  37%|███▋      | 11/30 [00:02<00:04,  4.56it/s]
+Task 1, Epoch 12/30 => Loss 0.017, CA_accy 99.84, Time 0.22s:  37%|███▋      | 11/30 [00:02<00:04,  4.56it/s]
+Task 1, Epoch 12/30 => Loss 0.017, CA_accy 99.84, Time 0.22s:  40%|████      | 12/30 [00:02<00:03,  4.57it/s]
+Task 1, Epoch 13/30 => Loss 0.016, CA_accy 99.88, Time 0.21s:  40%|████      | 12/30 [00:02<00:03,  4.57it/s]
+Task 1, Epoch 13/30 => Loss 0.016, CA_accy 99.88, Time 0.21s:  43%|████▎     | 13/30 [00:02<00:03,  4.65it/s]
+Task 1, Epoch 14/30 => Loss 0.016, CA_accy 99.88, Time 0.21s:  43%|████▎     | 13/30 [00:03<00:03,  4.65it/s]
+Task 1, Epoch 14/30 => Loss 0.016, CA_accy 99.88, Time 0.21s:  47%|████▋     | 14/30 [00:03<00:03,  4.70it/s]
+Task 1, Epoch 15/30 => Loss 0.016, CA_accy 99.86, Time 0.21s:  47%|████▋     | 14/30 [00:03<00:03,  4.70it/s]
+Task 1, Epoch 15/30 => Loss 0.016, CA_accy 99.86, Time 0.21s:  50%|█████     | 15/30 [00:03<00:03,  4.74it/s]
+Task 1, Epoch 16/30 => Loss 0.015, CA_accy 99.88, Time 0.21s:  50%|█████     | 15/30 [00:03<00:03,  4.74it/s]
+Task 1, Epoch 16/30 => Loss 0.015, CA_accy 99.88, Time 0.21s:  53%|█████▎    | 16/30 [00:03<00:02,  4.77it/s]
+Task 1, Epoch 17/30 => Loss 0.016, CA_accy 99.91, Time 0.21s:  53%|█████▎    | 16/30 [00:03<00:02,  4.77it/s]
+Task 1, Epoch 17/30 => Loss 0.016, CA_accy 99.91, Time 0.21s:  57%|█████▋    | 17/30 [00:03<00:02,  4.78it/s]
+Task 1, Epoch 18/30 => Loss 0.015, CA_accy 99.89, Time 0.21s:  57%|█████▋    | 17/30 [00:03<00:02,  4.78it/s]
+Task 1, Epoch 18/30 => Loss 0.015, CA_accy 99.89, Time 0.21s:  60%|██████    | 18/30 [00:03<00:02,  4.79it/s]
+Task 1, Epoch 19/30 => Loss 0.015, CA_accy 99.80, Time 0.21s:  60%|██████    | 18/30 [00:04<00:02,  4.79it/s]
+Task 1, Epoch 19/30 => Loss 0.015, CA_accy 99.80, Time 0.21s:  63%|██████▎   | 19/30 [00:04<00:02,  4.79it/s]
+Task 1, Epoch 20/30 => Loss 0.014, CA_accy 99.88, Time 0.21s:  63%|██████▎   | 19/30 [00:04<00:02,  4.79it/s]
+Task 1, Epoch 20/30 => Loss 0.014, CA_accy 99.88, Time 0.21s:  67%|██████▋   | 20/30 [00:04<00:02,  4.79it/s]
+Task 1, Epoch 21/30 => Loss 0.015, CA_accy 99.83, Time 0.21s:  67%|██████▋   | 20/30 [00:04<00:02,  4.79it/s]
+Task 1, Epoch 21/30 => Loss 0.015, CA_accy 99.83, Time 0.21s:  70%|███████   | 21/30 [00:04<00:01,  4.81it/s]
+Task 1, Epoch 22/30 => Loss 0.015, CA_accy 99.83, Time 0.21s:  70%|███████   | 21/30 [00:04<00:01,  4.81it/s]
+Task 1, Epoch 22/30 => Loss 0.015, CA_accy 99.83, Time 0.21s:  73%|███████▎  | 22/30 [00:04<00:01,  4.81it/s]
+Task 1, Epoch 23/30 => Loss 0.013, CA_accy 99.91, Time 0.21s:  73%|███████▎  | 22/30 [00:04<00:01,  4.81it/s]
+Task 1, Epoch 23/30 => Loss 0.013, CA_accy 99.91, Time 0.21s:  77%|███████▋  | 23/30 [00:04<00:01,  4.81it/s]
+Task 1, Epoch 24/30 => Loss 0.014, CA_accy 99.94, Time 0.21s:  77%|███████▋  | 23/30 [00:05<00:01,  4.81it/s]
+Task 1, Epoch 24/30 => Loss 0.014, CA_accy 99.94, Time 0.21s:  80%|████████  | 24/30 [00:05<00:01,  4.80it/s]
+Task 1, Epoch 25/30 => Loss 0.013, CA_accy 99.91, Time 0.21s:  80%|████████  | 24/30 [00:05<00:01,  4.80it/s]
+Task 1, Epoch 25/30 => Loss 0.013, CA_accy 99.91, Time 0.21s:  83%|████████▎ | 25/30 [00:05<00:01,  4.81it/s]
+Task 1, Epoch 26/30 => Loss 0.012, CA_accy 99.94, Time 0.21s:  83%|████████▎ | 25/30 [00:05<00:01,  4.81it/s]
+Task 1, Epoch 26/30 => Loss 0.012, CA_accy 99.94, Time 0.21s:  87%|████████▋ | 26/30 [00:05<00:00,  4.81it/s]
+Task 1, Epoch 27/30 => Loss 0.014, CA_accy 99.92, Time 0.21s:  87%|████████▋ | 26/30 [00:05<00:00,  4.81it/s]
+Task 1, Epoch 27/30 => Loss 0.014, CA_accy 99.92, Time 0.21s:  90%|█████████ | 27/30 [00:05<00:00,  4.81it/s]
+Task 1, Epoch 28/30 => Loss 0.014, CA_accy 99.89, Time 0.21s:  90%|█████████ | 27/30 [00:05<00:00,  4.81it/s]
+Task 1, Epoch 28/30 => Loss 0.014, CA_accy 99.89, Time 0.21s:  93%|█████████▎| 28/30 [00:05<00:00,  4.80it/s]
+Task 1, Epoch 29/30 => Loss 0.013, CA_accy 99.89, Time 0.21s:  93%|█████████▎| 28/30 [00:06<00:00,  4.80it/s]
+Task 1, Epoch 29/30 => Loss 0.013, CA_accy 99.89, Time 0.21s:  97%|█████████▋| 29/30 [00:06<00:00,  4.80it/s]
+Task 1, Epoch 30/30 => Loss 0.014, CA_accy 99.91, Time 0.21s:  97%|█████████▋| 29/30 [00:06<00:00,  4.80it/s]
+Task 1, Epoch 30/30 => Loss 0.014, CA_accy 99.91, Time 0.21s: 100%|██████████| 30/30 [00:06<00:00,  4.79it/s]
+Task 1, Epoch 30/30 => Loss 0.014, CA_accy 99.91, Time 0.21s: 100%|██████████| 30/30 [00:06<00:00,  4.69it/s]
+2026-12-24 14:56:55,605 [quan_adapter.py] => Task 1, Epoch 30/30 => Loss 0.014, CA_accy 99.91, Time 0.21s
+2026-12-24 14:56:55,605 [quan_adapter.py] => [CLASSIFIER ALIGNMENT] Avg Epoch Time: 0.21s
+2026-12-24 14:56:55,606 [quan_adapter.py] => ================================================================================
+2026-12-24 14:56:55,606 [quan_adapter.py] => [COMPONENT-LEVEL RUNTIME BREAKDOWN] Task 1 - KD Training
+2026-12-24 14:56:55,606 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-24 14:56:55,606 [quan_adapter.py] =>   data_sampling            :    0.124s per epoch
+2026-12-24 14:56:55,606 [quan_adapter.py] =>   forward                  :    0.005s per epoch
+2026-12-24 14:56:55,607 [quan_adapter.py] =>   kd_loss                  :    0.003s per epoch
+2026-12-24 14:56:55,607 [quan_adapter.py] =>   backward                 :    0.056s per epoch
+2026-12-24 14:56:55,607 [quan_adapter.py] =>   optimizer_step           :    0.008s per epoch
+2026-12-24 14:56:55,607 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-24 14:56:55,607 [quan_adapter.py] =>   data_sampling            :  63.16%
+2026-12-24 14:56:55,607 [quan_adapter.py] =>   forward                  :   2.57%
+2026-12-24 14:56:55,608 [quan_adapter.py] =>   kd_loss                  :   1.72%
+2026-12-24 14:56:55,608 [quan_adapter.py] =>   backward                 :  28.42%
+2026-12-24 14:56:55,608 [quan_adapter.py] =>   optimizer_step           :   4.13%
+2026-12-24 14:56:55,608 [quan_adapter.py] => ================================================================================
+2026-12-24 14:57:22,037 [quan_adapter.py] => NCM_DIAG task 1: {'ncm_acc': 67.935, 'ncm_old': 70.391, 'ncm_new': 65.608}
+2026-12-24 14:57:22,038 [quan_adapter.py] => ============================================================
+2026-12-24 14:57:22,038 [quan_adapter.py] => [TRAINING PERFORMANCE] Task 1
+2026-12-24 14:57:22,038 [quan_adapter.py] =>   Adapter Training Time: 196.82s
+2026-12-24 14:57:22,038 [quan_adapter.py] =>   Quantum Training Time: 0.00s
+2026-12-24 14:57:22,039 [quan_adapter.py] =>   Total Training Time: 247.67s
+2026-12-24 14:57:22,039 [quan_adapter.py] =>   Peak Memory (Training): 1.144 GB
+2026-12-24 14:57:22,039 [quan_adapter.py] => ============================================================
+2026-12-24 14:57:28,084 [quan_adapter.py] => Task correct: 84.51086956521739
+2026-12-24 14:57:28,085 [quan_adapter.py] => Task acc: 75.81521739130434
+2026-12-24 14:57:28,086 [trainer.py] => No NME accuracy.
+2026-12-24 14:57:28,086 [trainer.py] => CNN: {'total': np.float64(69.02), '00-19': np.float64(71.51), '20-39': np.float64(66.67), 'old': np.float64(71.51), 'new': np.float64(66.67)}
+2026-12-24 14:57:28,087 [trainer.py] => CNN top1 curve: [np.float64(77.09), np.float64(69.02)]
+2026-12-24 14:57:28,087 [trainer.py] => CNN top5 curve: [np.float64(91.62), np.float64(89.67)]
+
+Average Accuracy (CNN): 73.055
+2026-12-24 14:57:28,087 [trainer.py] => Average Accuracy (CNN): 73.055 
+
+2026-12-24 14:57:28,088 [trainer.py] => All params: 86227424
+2026-12-24 14:57:28,089 [trainer.py] => Trainable params: 428768
+2026-12-24 14:57:28,089 [quan_adapter.py] => Learning on 40-60
+2026-12-24 14:57:28,102 [run_info.py] => [RUN_INFO] {"adapter_class": "QuanTAAdapter", "adapter_params_current": 270336, "adapter_params_stored_previous": 0, "adapter_type_config": "quanta", "all_params": 86227424, "backbone_params": 85957088, "config_path": "exps/ina/ina_headonly_align_3task.json", "git_commit": "162c454", "seed": 1993, "task": 2, "trainable_params": 428768}
+2026-12-24 14:57:28,102 [quan_adapter.py] => Stage 1: Training Adapter for Task 2
+
+  0%|          | 0/20 [00:00<?, ?it/s]
+Task 2, Epoch 1/20 => Loss 2.067, Train_accy 42.32, Time 6.62s, Throughput 75.67 imgs/s [CE 2.067, QKD 0.000, Sparse 0.000]:   0%|          | 0/20 [00:06<?, ?it/s]
+Task 2, Epoch 1/20 => Loss 2.067, Train_accy 42.32, Time 6.62s, Throughput 75.67 imgs/s [CE 2.067, QKD 0.000, Sparse 0.000]:   5%|▌         | 1/20 [00:06<02:05,  6.62s/it]
+Task 2, Epoch 2/20 => Loss 0.676, Train_accy 81.24, Time 6.58s, Throughput 76.19 imgs/s [CE 0.676, QKD 0.000, Sparse 0.000]:   5%|▌         | 1/20 [00:13<02:05,  6.62s/it]
+Task 2, Epoch 2/20 => Loss 0.676, Train_accy 81.24, Time 6.58s, Throughput 76.19 imgs/s [CE 0.676, QKD 0.000, Sparse 0.000]:  10%|█         | 2/20 [00:13<01:58,  6.59s/it]
+Task 2, Epoch 3/20 => Loss 0.362, Train_accy 89.42, Time 6.59s, Throughput 76.03 imgs/s [CE 0.362, QKD 0.000, Sparse 0.000]:  10%|█         | 2/20 [00:19<01:58,  6.59s/it]
+Task 2, Epoch 3/20 => Loss 0.362, Train_accy 89.42, Time 6.59s, Throughput 76.03 imgs/s [CE 0.362, QKD 0.000, Sparse 0.000]:  15%|█▌        | 3/20 [00:19<01:52,  6.59s/it]
+Task 2, Epoch 4/20 => Loss 0.283, Train_accy 92.42, Time 6.54s, Throughput 76.65 imgs/s [CE 0.283, QKD 0.000, Sparse 0.000]:  15%|█▌        | 3/20 [00:26<01:52,  6.59s/it]
+Task 2, Epoch 4/20 => Loss 0.283, Train_accy 92.42, Time 6.54s, Throughput 76.65 imgs/s [CE 0.283, QKD 0.000, Sparse 0.000]:  20%|██        | 4/20 [00:26<01:45,  6.57s/it]
+Task 2, Epoch 5/20 => Loss 0.206, Train_accy 95.01, Time 6.55s, Throughput 76.51 imgs/s [CE 0.206, QKD 0.000, Sparse 0.000]:  20%|██        | 4/20 [00:32<01:45,  6.57s/it]
+Task 2, Epoch 5/20 => Loss 0.206, Train_accy 95.01, Time 6.55s, Throughput 76.51 imgs/s [CE 0.206, QKD 0.000, Sparse 0.000]:  25%|██▌       | 5/20 [00:32<01:38,  6.56s/it]
+Task 2, Epoch 6/20 => Loss 0.162, Train_accy 96.21, Time 6.56s, Throughput 76.40 imgs/s [CE 0.162, QKD 0.000, Sparse 0.000]:  25%|██▌       | 5/20 [00:39<01:38,  6.56s/it]
+Task 2, Epoch 6/20 => Loss 0.162, Train_accy 96.21, Time 6.56s, Throughput 76.40 imgs/s [CE 0.162, QKD 0.000, Sparse 0.000]:  30%|███       | 6/20 [00:39<01:31,  6.56s/it]
+Task 2, Epoch 7/20 => Loss 0.153, Train_accy 96.01, Time 6.54s, Throughput 76.64 imgs/s [CE 0.153, QKD 0.000, Sparse 0.000]:  30%|███       | 6/20 [00:45<01:31,  6.56s/it]
+Task 2, Epoch 7/20 => Loss 0.153, Train_accy 96.01, Time 6.54s, Throughput 76.64 imgs/s [CE 0.153, QKD 0.000, Sparse 0.000]:  35%|███▌      | 7/20 [00:45<01:25,  6.55s/it]
+Task 2, Epoch 8/20 => Loss 0.151, Train_accy 95.41, Time 6.57s, Throughput 76.21 imgs/s [CE 0.151, QKD 0.000, Sparse 0.000]:  35%|███▌      | 7/20 [00:52<01:25,  6.55s/it]
+Task 2, Epoch 8/20 => Loss 0.151, Train_accy 95.41, Time 6.57s, Throughput 76.21 imgs/s [CE 0.151, QKD 0.000, Sparse 0.000]:  40%|████      | 8/20 [00:52<01:18,  6.56s/it]
+Task 2, Epoch 9/20 => Loss 0.176, Train_accy 95.41, Time 6.57s, Throughput 76.24 imgs/s [CE 0.176, QKD 0.000, Sparse 0.000]:  40%|████      | 8/20 [00:59<01:18,  6.56s/it]
+Task 2, Epoch 9/20 => Loss 0.176, Train_accy 95.41, Time 6.57s, Throughput 76.24 imgs/s [CE 0.176, QKD 0.000, Sparse 0.000]:  45%|████▌     | 9/20 [00:59<01:12,  6.56s/it]
+Task 2, Epoch 10/20 => Loss 0.143, Train_accy 96.61, Time 6.61s, Throughput 75.84 imgs/s [CE 0.143, QKD 0.000, Sparse 0.000]:  45%|████▌     | 9/20 [01:05<01:12,  6.56s/it]
+Task 2, Epoch 10/20 => Loss 0.143, Train_accy 96.61, Time 6.61s, Throughput 75.84 imgs/s [CE 0.143, QKD 0.000, Sparse 0.000]:  50%|█████     | 10/20 [01:05<01:05,  6.58s/it]
+Task 2, Epoch 11/20 => Loss 0.134, Train_accy 96.81, Time 6.62s, Throughput 75.71 imgs/s [CE 0.134, QKD 0.000, Sparse 0.000]:  50%|█████     | 10/20 [01:12<01:05,  6.58s/it]
+Task 2, Epoch 11/20 => Loss 0.134, Train_accy 96.81, Time 6.62s, Throughput 75.71 imgs/s [CE 0.134, QKD 0.000, Sparse 0.000]:  55%|█████▌    | 11/20 [01:12<00:59,  6.59s/it]
+Task 2, Epoch 12/20 => Loss 0.130, Train_accy 96.81, Time 6.61s, Throughput 75.85 imgs/s [CE 0.130, QKD 0.000, Sparse 0.000]:  55%|█████▌    | 11/20 [01:18<00:59,  6.59s/it]
+Task 2, Epoch 12/20 => Loss 0.130, Train_accy 96.81, Time 6.61s, Throughput 75.85 imgs/s [CE 0.130, QKD 0.000, Sparse 0.000]:  60%|██████    | 12/20 [01:18<00:52,  6.59s/it]
+Task 2, Epoch 13/20 => Loss 0.110, Train_accy 97.01, Time 6.57s, Throughput 76.25 imgs/s [CE 0.110, QKD 0.000, Sparse 0.000]:  60%|██████    | 12/20 [01:25<00:52,  6.59s/it]
+Task 2, Epoch 13/20 => Loss 0.110, Train_accy 97.01, Time 6.57s, Throughput 76.25 imgs/s [CE 0.110, QKD 0.000, Sparse 0.000]:  65%|██████▌   | 13/20 [01:25<00:46,  6.59s/it]
+Task 2, Epoch 14/20 => Loss 0.110, Train_accy 96.41, Time 6.59s, Throughput 75.97 imgs/s [CE 0.110, QKD 0.000, Sparse 0.000]:  65%|██████▌   | 13/20 [01:32<00:46,  6.59s/it]
+Task 2, Epoch 14/20 => Loss 0.110, Train_accy 96.41, Time 6.59s, Throughput 75.97 imgs/s [CE 0.110, QKD 0.000, Sparse 0.000]:  70%|███████   | 14/20 [01:32<00:39,  6.59s/it]
+Task 2, Epoch 15/20 => Loss 0.102, Train_accy 96.81, Time 6.60s, Throughput 75.89 imgs/s [CE 0.102, QKD 0.000, Sparse 0.000]:  70%|███████   | 14/20 [01:38<00:39,  6.59s/it]
+Task 2, Epoch 15/20 => Loss 0.102, Train_accy 96.81, Time 6.60s, Throughput 75.89 imgs/s [CE 0.102, QKD 0.000, Sparse 0.000]:  75%|███████▌  | 15/20 [01:38<00:32,  6.59s/it]
+Task 2, Epoch 16/20 => Loss 0.136, Train_accy 96.01, Time 6.61s, Throughput 75.81 imgs/s [CE 0.136, QKD 0.000, Sparse 0.000]:  75%|███████▌  | 15/20 [01:45<00:32,  6.59s/it]
+Task 2, Epoch 16/20 => Loss 0.136, Train_accy 96.01, Time 6.61s, Throughput 75.81 imgs/s [CE 0.136, QKD 0.000, Sparse 0.000]:  80%|████████  | 16/20 [01:45<00:26,  6.60s/it]
+Task 2, Epoch 17/20 => Loss 0.094, Train_accy 97.80, Time 6.60s, Throughput 75.92 imgs/s [CE 0.094, QKD 0.000, Sparse 0.000]:  80%|████████  | 16/20 [01:51<00:26,  6.60s/it]
+Task 2, Epoch 17/20 => Loss 0.094, Train_accy 97.80, Time 6.60s, Throughput 75.92 imgs/s [CE 0.094, QKD 0.000, Sparse 0.000]:  85%|████████▌ | 17/20 [01:51<00:19,  6.60s/it]
+Task 2, Epoch 18/20 => Loss 0.088, Train_accy 97.60, Time 6.61s, Throughput 75.83 imgs/s [CE 0.088, QKD 0.000, Sparse 0.000]:  85%|████████▌ | 17/20 [01:58<00:19,  6.60s/it]
+Task 2, Epoch 18/20 => Loss 0.088, Train_accy 97.60, Time 6.61s, Throughput 75.83 imgs/s [CE 0.088, QKD 0.000, Sparse 0.000]:  90%|█████████ | 18/20 [01:58<00:13,  6.60s/it]
+Task 2, Epoch 19/20 => Loss 0.072, Train_accy 98.00, Time 6.64s, Throughput 75.42 imgs/s [CE 0.072, QKD 0.000, Sparse 0.000]:  90%|█████████ | 18/20 [02:05<00:13,  6.60s/it]
+Task 2, Epoch 19/20 => Loss 0.072, Train_accy 98.00, Time 6.64s, Throughput 75.42 imgs/s [CE 0.072, QKD 0.000, Sparse 0.000]:  95%|█████████▌| 19/20 [02:05<00:06,  6.61s/it]
+Task 2, Epoch 20/20 => Loss 0.091, Train_accy 97.80, Time 6.60s, Throughput 75.94 imgs/s [CE 0.091, QKD 0.000, Sparse 0.000]:  95%|█████████▌| 19/20 [02:11<00:06,  6.61s/it]
+Task 2, Epoch 20/20 => Loss 0.091, Train_accy 97.80, Time 6.60s, Throughput 75.94 imgs/s [CE 0.091, QKD 0.000, Sparse 0.000]: 100%|██████████| 20/20 [02:11<00:00,  6.61s/it]
+Task 2, Epoch 20/20 => Loss 0.091, Train_accy 97.80, Time 6.60s, Throughput 75.94 imgs/s [CE 0.091, QKD 0.000, Sparse 0.000]: 100%|██████████| 20/20 [02:11<00:00,  6.59s/it]
+2026-12-24 14:59:39,878 [quan_adapter.py] => Task 2, Epoch 20/20 => Loss 0.091, Train_accy 97.80, Time 6.60s, Throughput 75.94 imgs/s [CE 0.091, QKD 0.000, Sparse 0.000]
+2026-12-24 14:59:39,879 [quan_adapter.py] => [ADAPTER TRAINING] Avg Epoch Time: 6.59s, Avg Throughput: 76.05 imgs/s
+2026-12-24 14:59:39,879 [quan_adapter.py] => ================================================================================
+2026-12-24 14:59:39,879 [quan_adapter.py] => [COMPONENT-LEVEL RUNTIME BREAKDOWN] Task 2 - Adapter Training
+2026-12-24 14:59:39,879 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-24 14:59:39,879 [quan_adapter.py] =>   backbone_forward         :    0.000s per epoch
+2026-12-24 14:59:39,879 [quan_adapter.py] =>   adapter_forward          :    5.898s per epoch
+2026-12-24 14:59:39,880 [quan_adapter.py] =>   loss_computation         :    0.011s per epoch
+2026-12-24 14:59:39,880 [quan_adapter.py] =>   backward                 :    0.015s per epoch
+2026-12-24 14:59:39,880 [quan_adapter.py] =>   optimizer_step           :    0.006s per epoch
+2026-12-24 14:59:39,880 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-24 14:59:39,880 [quan_adapter.py] =>   backbone_forward         :   0.00%
+2026-12-24 14:59:39,881 [quan_adapter.py] =>   adapter_forward          :  99.46%
+2026-12-24 14:59:39,881 [quan_adapter.py] =>   loss_computation         :   0.18%
+2026-12-24 14:59:39,881 [quan_adapter.py] =>   backward                 :   0.26%
+2026-12-24 14:59:39,881 [quan_adapter.py] =>   optimizer_step           :   0.10%
+2026-12-24 14:59:39,881 [quan_adapter.py] => ================================================================================
+
+  0%|          | 0/30 [00:00<?, ?it/s]sampled data shape:  torch.Size([9600, 768])
+
+Task 2, Epoch 1/30 => Loss 0.068, CA_accy 98.69, Time 0.33s:   0%|          | 0/30 [00:00<?, ?it/s]
+Task 2, Epoch 1/30 => Loss 0.068, CA_accy 98.69, Time 0.33s:   3%|▎         | 1/30 [00:00<00:09,  3.06it/s]
+Task 2, Epoch 2/30 => Loss 0.043, CA_accy 99.34, Time 0.31s:   3%|▎         | 1/30 [00:00<00:09,  3.06it/s]
+Task 2, Epoch 2/30 => Loss 0.043, CA_accy 99.34, Time 0.31s:   7%|▋         | 2/30 [00:00<00:08,  3.13it/s]
+Task 2, Epoch 3/30 => Loss 0.034, CA_accy 99.44, Time 0.31s:   7%|▋         | 2/30 [00:00<00:08,  3.13it/s]
+Task 2, Epoch 3/30 => Loss 0.034, CA_accy 99.44, Time 0.31s:  10%|█         | 3/30 [00:00<00:08,  3.16it/s]
+Task 2, Epoch 4/30 => Loss 0.031, CA_accy 99.60, Time 0.31s:  10%|█         | 3/30 [00:01<00:08,  3.16it/s]
+Task 2, Epoch 4/30 => Loss 0.031, CA_accy 99.60, Time 0.31s:  13%|█▎        | 4/30 [00:01<00:08,  3.17it/s]
+Task 2, Epoch 5/30 => Loss 0.027, CA_accy 99.71, Time 0.32s:  13%|█▎        | 4/30 [00:01<00:08,  3.17it/s]
+Task 2, Epoch 5/30 => Loss 0.027, CA_accy 99.71, Time 0.32s:  17%|█▋        | 5/30 [00:01<00:07,  3.14it/s]
+Task 2, Epoch 6/30 => Loss 0.024, CA_accy 99.73, Time 0.32s:  17%|█▋        | 5/30 [00:01<00:07,  3.14it/s]
+Task 2, Epoch 6/30 => Loss 0.024, CA_accy 99.73, Time 0.32s:  20%|██        | 6/30 [00:01<00:07,  3.15it/s]
+Task 2, Epoch 7/30 => Loss 0.021, CA_accy 99.81, Time 0.32s:  20%|██        | 6/30 [00:02<00:07,  3.15it/s]
+Task 2, Epoch 7/30 => Loss 0.021, CA_accy 99.81, Time 0.32s:  23%|██▎       | 7/30 [00:02<00:07,  3.15it/s]
+Task 2, Epoch 8/30 => Loss 0.022, CA_accy 99.77, Time 0.32s:  23%|██▎       | 7/30 [00:02<00:07,  3.15it/s]
+Task 2, Epoch 8/30 => Loss 0.022, CA_accy 99.77, Time 0.32s:  27%|██▋       | 8/30 [00:02<00:06,  3.14it/s]
+Task 2, Epoch 9/30 => Loss 0.020, CA_accy 99.77, Time 0.31s:  27%|██▋       | 8/30 [00:02<00:06,  3.14it/s]
+Task 2, Epoch 9/30 => Loss 0.020, CA_accy 99.77, Time 0.31s:  30%|███       | 9/30 [00:02<00:06,  3.16it/s]
+Task 2, Epoch 10/30 => Loss 0.017, CA_accy 99.89, Time 0.32s:  30%|███       | 9/30 [00:03<00:06,  3.16it/s]
+Task 2, Epoch 10/30 => Loss 0.017, CA_accy 99.89, Time 0.32s:  33%|███▎      | 10/30 [00:03<00:06,  3.16it/s]
+Task 2, Epoch 11/30 => Loss 0.017, CA_accy 99.88, Time 0.32s:  33%|███▎      | 10/30 [00:03<00:06,  3.16it/s]
+Task 2, Epoch 11/30 => Loss 0.017, CA_accy 99.88, Time 0.32s:  37%|███▋      | 11/30 [00:03<00:06,  3.16it/s]
+Task 2, Epoch 12/30 => Loss 0.016, CA_accy 99.86, Time 0.31s:  37%|███▋      | 11/30 [00:03<00:06,  3.16it/s]
+Task 2, Epoch 12/30 => Loss 0.016, CA_accy 99.86, Time 0.31s:  40%|████      | 12/30 [00:03<00:05,  3.17it/s]
+Task 2, Epoch 13/30 => Loss 0.017, CA_accy 99.84, Time 0.31s:  40%|████      | 12/30 [00:04<00:05,  3.17it/s]
+Task 2, Epoch 13/30 => Loss 0.017, CA_accy 99.84, Time 0.31s:  43%|████▎     | 13/30 [00:04<00:05,  3.18it/s]
+Task 2, Epoch 14/30 => Loss 0.015, CA_accy 99.90, Time 0.32s:  43%|████▎     | 13/30 [00:04<00:05,  3.18it/s]
+Task 2, Epoch 14/30 => Loss 0.015, CA_accy 99.90, Time 0.32s:  47%|████▋     | 14/30 [00:04<00:05,  3.17it/s]
+Task 2, Epoch 15/30 => Loss 0.015, CA_accy 99.90, Time 0.32s:  47%|████▋     | 14/30 [00:04<00:05,  3.17it/s]
+Task 2, Epoch 15/30 => Loss 0.015, CA_accy 99.90, Time 0.32s:  50%|█████     | 15/30 [00:04<00:04,  3.17it/s]
+Task 2, Epoch 16/30 => Loss 0.014, CA_accy 99.95, Time 0.31s:  50%|█████     | 15/30 [00:05<00:04,  3.17it/s]
+Task 2, Epoch 16/30 => Loss 0.014, CA_accy 99.95, Time 0.31s:  53%|█████▎    | 16/30 [00:05<00:04,  3.17it/s]
+Task 2, Epoch 17/30 => Loss 0.014, CA_accy 99.92, Time 0.31s:  53%|█████▎    | 16/30 [00:05<00:04,  3.17it/s]
+Task 2, Epoch 17/30 => Loss 0.014, CA_accy 99.92, Time 0.31s:  57%|█████▋    | 17/30 [00:05<00:04,  3.18it/s]
+Task 2, Epoch 18/30 => Loss 0.014, CA_accy 99.93, Time 0.31s:  57%|█████▋    | 17/30 [00:05<00:04,  3.18it/s]
+Task 2, Epoch 18/30 => Loss 0.014, CA_accy 99.93, Time 0.31s:  60%|██████    | 18/30 [00:05<00:03,  3.18it/s]
+Task 2, Epoch 19/30 => Loss 0.013, CA_accy 99.95, Time 0.31s:  60%|██████    | 18/30 [00:06<00:03,  3.18it/s]
+Task 2, Epoch 19/30 => Loss 0.013, CA_accy 99.95, Time 0.31s:  63%|██████▎   | 19/30 [00:06<00:03,  3.18it/s]
+Task 2, Epoch 20/30 => Loss 0.014, CA_accy 99.91, Time 0.31s:  63%|██████▎   | 19/30 [00:06<00:03,  3.18it/s]
+Task 2, Epoch 20/30 => Loss 0.014, CA_accy 99.91, Time 0.31s:  67%|██████▋   | 20/30 [00:06<00:03,  3.19it/s]
+Task 2, Epoch 21/30 => Loss 0.013, CA_accy 99.94, Time 0.31s:  67%|██████▋   | 20/30 [00:06<00:03,  3.19it/s]
+Task 2, Epoch 21/30 => Loss 0.013, CA_accy 99.94, Time 0.31s:  70%|███████   | 21/30 [00:06<00:02,  3.18it/s]
+Task 2, Epoch 22/30 => Loss 0.013, CA_accy 99.93, Time 0.31s:  70%|███████   | 21/30 [00:06<00:02,  3.18it/s]
+Task 2, Epoch 22/30 => Loss 0.013, CA_accy 99.93, Time 0.31s:  73%|███████▎  | 22/30 [00:06<00:02,  3.19it/s]
+Task 2, Epoch 23/30 => Loss 0.013, CA_accy 99.92, Time 0.31s:  73%|███████▎  | 22/30 [00:07<00:02,  3.19it/s]
+Task 2, Epoch 23/30 => Loss 0.013, CA_accy 99.92, Time 0.31s:  77%|███████▋  | 23/30 [00:07<00:02,  3.19it/s]
+Task 2, Epoch 24/30 => Loss 0.012, CA_accy 99.95, Time 0.31s:  77%|███████▋  | 23/30 [00:07<00:02,  3.19it/s]
+Task 2, Epoch 24/30 => Loss 0.012, CA_accy 99.95, Time 0.31s:  80%|████████  | 24/30 [00:07<00:01,  3.19it/s]
+Task 2, Epoch 25/30 => Loss 0.012, CA_accy 99.94, Time 0.31s:  80%|████████  | 24/30 [00:07<00:01,  3.19it/s]
+Task 2, Epoch 25/30 => Loss 0.012, CA_accy 99.94, Time 0.31s:  83%|████████▎ | 25/30 [00:07<00:01,  3.20it/s]
+Task 2, Epoch 26/30 => Loss 0.013, CA_accy 99.91, Time 0.31s:  83%|████████▎ | 25/30 [00:08<00:01,  3.20it/s]
+Task 2, Epoch 26/30 => Loss 0.013, CA_accy 99.91, Time 0.31s:  87%|████████▋ | 26/30 [00:08<00:01,  3.20it/s]
+Task 2, Epoch 27/30 => Loss 0.014, CA_accy 99.91, Time 0.32s:  87%|████████▋ | 26/30 [00:08<00:01,  3.20it/s]
+Task 2, Epoch 27/30 => Loss 0.014, CA_accy 99.91, Time 0.32s:  90%|█████████ | 27/30 [00:08<00:00,  3.18it/s]
+Task 2, Epoch 28/30 => Loss 0.012, CA_accy 99.93, Time 0.32s:  90%|█████████ | 27/30 [00:08<00:00,  3.18it/s]
+Task 2, Epoch 28/30 => Loss 0.012, CA_accy 99.93, Time 0.32s:  93%|█████████▎| 28/30 [00:08<00:00,  3.16it/s]
+Task 2, Epoch 29/30 => Loss 0.012, CA_accy 99.96, Time 0.33s:  93%|█████████▎| 28/30 [00:09<00:00,  3.16it/s]
+Task 2, Epoch 29/30 => Loss 0.012, CA_accy 99.96, Time 0.33s:  97%|█████████▋| 29/30 [00:09<00:00,  3.11it/s]
+Task 2, Epoch 30/30 => Loss 0.013, CA_accy 99.91, Time 0.32s:  97%|█████████▋| 29/30 [00:09<00:00,  3.11it/s]
+Task 2, Epoch 30/30 => Loss 0.013, CA_accy 99.91, Time 0.32s: 100%|██████████| 30/30 [00:09<00:00,  3.12it/s]
+Task 2, Epoch 30/30 => Loss 0.013, CA_accy 99.91, Time 0.32s: 100%|██████████| 30/30 [00:09<00:00,  3.16it/s]
+2026-12-24 15:00:02,202 [quan_adapter.py] => Task 2, Epoch 30/30 => Loss 0.013, CA_accy 99.91, Time 0.32s
+2026-12-24 15:00:02,202 [quan_adapter.py] => [CLASSIFIER ALIGNMENT] Avg Epoch Time: 0.32s
+2026-12-24 15:00:02,202 [quan_adapter.py] => ================================================================================
+2026-12-24 15:00:02,202 [quan_adapter.py] => [COMPONENT-LEVEL RUNTIME BREAKDOWN] Task 2 - KD Training
+2026-12-24 15:00:02,202 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-24 15:00:02,203 [quan_adapter.py] =>   data_sampling            :    0.185s per epoch
+2026-12-24 15:00:02,203 [quan_adapter.py] =>   forward                  :    0.008s per epoch
+2026-12-24 15:00:02,203 [quan_adapter.py] =>   kd_loss                  :    0.005s per epoch
+2026-12-24 15:00:02,203 [quan_adapter.py] =>   backward                 :    0.083s per epoch
+2026-12-24 15:00:02,203 [quan_adapter.py] =>   optimizer_step           :    0.012s per epoch
+2026-12-24 15:00:02,203 [quan_adapter.py] => --------------------------------------------------------------------------------
+2026-12-24 15:00:02,204 [quan_adapter.py] =>   data_sampling            :  63.13%
+2026-12-24 15:00:02,204 [quan_adapter.py] =>   forward                  :   2.64%
+2026-12-24 15:00:02,204 [quan_adapter.py] =>   kd_loss                  :   1.75%
+2026-12-24 15:00:02,204 [quan_adapter.py] =>   backward                 :  28.28%
+2026-12-24 15:00:02,204 [quan_adapter.py] =>   optimizer_step           :   4.21%
+2026-12-24 15:00:02,204 [quan_adapter.py] => ================================================================================
+2026-12-24 15:00:36,749 [quan_adapter.py] => NCM_DIAG task 2: {'ncm_acc': 65.992, 'ncm_old': 65.217, 'ncm_new': 68.254}
+2026-12-24 15:00:36,750 [quan_adapter.py] => ============================================================
+2026-12-24 15:00:36,750 [quan_adapter.py] => [TRAINING PERFORMANCE] Task 2
+2026-12-24 15:00:36,750 [quan_adapter.py] =>   Adapter Training Time: 131.78s
+2026-12-24 15:00:36,750 [quan_adapter.py] =>   Quantum Training Time: 0.00s
+2026-12-24 15:00:36,751 [quan_adapter.py] =>   Total Training Time: 188.65s
+2026-12-24 15:00:36,751 [quan_adapter.py] =>   Peak Memory (Training): 1.188 GB
+2026-12-24 15:00:36,751 [quan_adapter.py] => ============================================================
+2026-12-24 15:00:44,310 [quan_adapter.py] => Task correct: 77.7327935222672
+2026-12-24 15:00:44,310 [quan_adapter.py] => Task acc: 79.1497975708502
+2026-12-24 15:00:44,311 [trainer.py] => No NME accuracy.
+2026-12-24 15:00:44,312 [trainer.py] => CNN: {'total': np.float64(67.61), '00-19': np.float64(67.6), '20-39': np.float64(63.49), '40-59': np.float64(73.81), 'old': np.float64(65.49), 'new': np.float64(73.81)}
+2026-12-24 15:00:44,312 [trainer.py] => CNN top1 curve: [np.float64(77.09), np.float64(69.02), np.float64(67.61)]
+2026-12-24 15:00:44,312 [trainer.py] => CNN top5 curve: [np.float64(91.62), np.float64(89.67), np.float64(89.47)]
+
+Average Accuracy (CNN): 71.24000000000001
+2026-12-24 15:00:44,312 [trainer.py] => Average Accuracy (CNN): 71.24000000000001 
+
+Accuracy Matrix (CNN):
+[[77.09 71.51 67.6 ]
+ [ 0.   66.67 63.49]
+ [ 0.    0.   73.81]]
+2026-12-24 15:00:44,313 [trainer.py] => Forgetting (CNN): 6.335000000000004

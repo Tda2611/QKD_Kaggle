@@ -314,3 +314,13 @@ Kết luận: không có bằng chứng bản sửa giúp ích; bản gốc bằ
 
 Chi tiết: results/night8_comparison.md.
 
+
+---
+
+## 15. Kết quả đêm 10: control headonly / firstonly (ImageNet-A, 3 task, 2 seed)
+
+- Trung bình avg/final hai seed: full 76.55/71.97; firstonly (chỉ adapter task 0) 75.25/70.59; headonly (không adapter) 71.13/65.85.
+- Adapter có ích (headonly thấp hơn khoảng 4 đến 5 điểm), nhưng adapter riêng cho các task sau chỉ thêm khoảng 1.3 đến 1.4 điểm, trong khoảng nhiễu (SE khoảng 2 điểm, task 0 chạy lại cùng cấu hình đã lệch tới 5 điểm).
+- Hệ quả cho router: nếu adapter task sau gần như không thêm, router có rất ít thứ để chọn. Khớp với khoảng cách oracle nhỏ ở đêm 8.
+
+Chi tiết: results/night10_comparison.md.

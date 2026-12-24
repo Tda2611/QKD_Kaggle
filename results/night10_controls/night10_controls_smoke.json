@@ -1,0 +1,6 @@
+{
+  "smoke_ok": {
+    "ina_firstonly_align_smoke": true,
+    "ina_headonly_align_smoke": true
+  }
+}

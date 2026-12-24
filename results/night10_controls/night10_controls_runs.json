@@ -1,0 +1,22 @@
+{
+  "ina_headonly_align_3task": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 675.412056684494
+  },
+  "ina_firstonly_align_3task": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 971.8782522678375
+  },
+  "ina_headonly_align_3task_s1994": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 608.6662139892578
+  },
+  "ina_firstonly_align_3task_s1994": {
+    "status": "ok",
+    "exit_code": 0,
+    "elapsed": 852.4369039535522
+  }
+}
