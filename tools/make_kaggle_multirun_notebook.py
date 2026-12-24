@@ -260,7 +260,16 @@ print("Tai ve:", "@@OUT@@/@@NB@@_results.zip")
 EXPS_DIR = "cub"
 
 
+DS_INFO = {
+    "imageneta": dict(DS="imageneta", DIR="imagenet-a", KEY="imagenet-a", DSNAME="ImageNet-A (Natural Adversarial Examples)", DSIMGS="~7500 anh", MINTRAIN="4000", MINTEST="1000"),
+    "imagenetr": dict(DS="imagenetr", DIR="imagenet-r", KEY="imagenet-r", DSNAME="ImageNet-R", DSIMGS="30000 anh", MINTRAIN="20000", MINTEST="5000"),
+}
+CUR_DS = "imageneta"
+
+
 def fill(code, folder, nb, run_smoke):
+    for k, v in DS_INFO[CUR_DS].items():
+        code = code.replace("@@%s@@" % k, v)
     return (code.replace("@@EXPS@@", EXPS_DIR).replace("@@OUT@@", OUT).replace("@@FOLDER@@", folder).replace("@@NB@@", nb)
             .replace("@@RUN_SMOKE@@", repr(run_smoke)).strip("\n") + "\n")
 
@@ -274,10 +283,15 @@ from prepare_imagefolder_split import find_class_roots
 roots = find_class_roots("/kaggle/input")
 for r in roots:
     print("ung vien:", r, "| so thu muc lop:", sum(1 for d in os.listdir(r) if d.startswith("n")))
-assert roots, "Khong thay thu muc nao co >=190 thu muc lop n######## trong /kaggle/input. Hay Add Input dataset ImageNet-A (Natural Adversarial Examples)."
-pre_split = {os.path.basename(r) for r in roots} >= {"train", "test"}
-assert len(roots) == 1 or pre_split, f"co nhieu ung vien khong ro rang: {roots}. Gui danh sach nay cho nguoi phu trach."
-SRC = "/kaggle/input"
+assert roots, "Khong thay thu muc nao co >=190 thu muc lop n######## trong /kaggle/input. Hay Add Input dataset @@DSNAME@@."
+KEY = "@@KEY@@"   # nhieu dataset co the cung duoc gan vao: chi giu ung vien co ten dataset dung
+norm = lambda p: p.lower().replace("_", "-").replace(" ", "-")
+cand = [r for r in roots if KEY in norm(r)]
+print("Giu lai", len(cand), "/", len(roots), "ung vien khop '" + KEY + "'")
+assert cand, f"khong ung vien nao co '{KEY}' trong duong dan: {roots}. Hay Add Input dataset @@DSNAME@@."
+pre_split = {os.path.basename(r) for r in cand} >= {"train", "test"}
+assert len(cand) == 1 or pre_split, f"van con nhieu ung vien khong ro rang: {cand}. Gui danh sach nay cho nguoi phu trach."
+SRC = os.path.commonpath(cand)   # 1 ung vien -> chinh no; train/test -> thu muc cha
 print("Se dung SRC =", SRC, "(prepare_imagefolder_split tu chon; neu co nhieu ung vien khong phai train/test thi se dung lai)")
 '''
 
@@ -288,12 +302,12 @@ sys.path.insert(0, "tools")
 from prepare_imagefolder_split import prepare
 
 DATA_ROOT = "/tmp/qkd_data_root"
-DST = os.path.join(DATA_ROOT, "imagenet-a")
+DST = os.path.join(DATA_ROOT, "@@DIR@@")
 if os.path.exists(DST):
     import shutil; shutil.rmtree(DST)
 info = prepare(SRC, DST)
-print("Chuan bi du lieu:", info, "(ImageNet-A that: 200 lop, ~7500 anh)")
-assert info["classes"] >= 190 and info["train"] > 4000 and info["test"] > 1000, info
+print("Chuan bi du lieu:", info, "(@@DSNAME@@ that: 200 lop, @@DSIMGS@@)")
+assert info["classes"] >= 190 and info["train"] > @@MINTRAIN@@ and info["test"] > @@MINTEST@@, info
 os.environ["QKD_DATA_ROOT"] = DATA_ROOT
 os.environ["QKD_WEIGHTS"] = QKD_WEIGHTS
 print("DATA:", DATA_ROOT, "| WEIGHTS:", QKD_WEIGHTS, os.path.exists(QKD_WEIGHTS))
@@ -305,7 +319,7 @@ import os, json
 
 root = os.environ["QKD_DATA_ROOT"]
 for split in ("train", "test"):
-    d = os.path.join(root, "imagenet-a", split)
+    d = os.path.join(root, "@@DIR@@", split)
     print(split, "so lop:", len(os.listdir(d)), "so anh:", sum(len(os.listdir(os.path.join(d, c))) for c in os.listdir(d)))
     assert os.path.isdir(d)
 
@@ -321,7 +335,7 @@ for name in RUNS + SMOKES:
     cfg = json.load(open(path))
     CFG[name] = cfg
     assert cfg["prefix"] == name, f"prefix {cfg['prefix']} != {name}"
-    assert cfg["dataset"] == "imageneta", cfg["dataset"]
+    assert cfg["dataset"] == "@@DS@@", cfg["dataset"]
     assert cfg["adapter_type"] in CLASS_OF, cfg["adapter_type"]
     print(f"{name:30} adapter={cfg['adapter_type']:10} align={cfg['classifier_alignment']!s:5} "
           f"castats={cfg.get('ca_stats_consistent', False)!s:5} seed={cfg['seed']} epochs={cfg['epochs']} tasks={cfg.get('max_tasks_to_run')}")
@@ -333,15 +347,15 @@ CELL6B_CONTROL = '''
 %cd @@OUT@@/@@FOLDER@@
 import os
 os.makedirs("@@OUT@@/results_archive/@@NB@@", exist_ok=True)
-!python tools/frozen_ncm_control.py --dataset imageneta --init-cls 20 --inc 20 --seed 1993 --out @@OUT@@/results_archive/@@NB@@/frozen_control_imageneta.json
+!python tools/frozen_ncm_control.py --dataset @@DS@@ --init-cls 20 --inc 20 --seed 1993 --out @@OUT@@/results_archive/@@NB@@/frozen_control_@@DS@@.json
 '''
 
 
 def build(folder, nb, run_smoke, dataset="cub"):
     base = build_cells(folder, "x", "y", nb, "quanta")      # cells 1-5 and 7 do not depend on the config
     cells = [base[i] for i in range(5)]
-    if dataset == "imageneta":
-        cells[2] = ("CELL 3 — Tìm dataset ImageNet-A", fill(CELL3_INA, folder, nb, run_smoke))
+    if dataset in ("imageneta", "imagenetr"):
+        cells[2] = ("CELL 3 — Tìm dataset " + DS_INFO[dataset]["DSNAME"].split(" (")[0], fill(CELL3_INA, folder, nb, run_smoke))
         cells[4] = ("CELL 5 — Chia train/test và set environment variables", fill(CELL5_INA, folder, nb, run_smoke))
         cells.append(("CELL 6 — Kiểm tra dữ liệu và toàn bộ config của notebook", fill(CELL6_INA, folder, nb, run_smoke)))
         cells.append(("CELL 6B — Đối chứng backbone đóng băng (không huấn luyện adapter)", fill(CELL6B_CONTROL, folder, nb, run_smoke)))
@@ -364,10 +378,11 @@ def main():
     ap.add_argument("--runs", nargs="+", required=True, help="<config>[:<smoke_config>] ...")
     ap.add_argument("--folder", default="QKD_overnight")
     ap.add_argument("--print", action="store_true")
-    ap.add_argument("--dataset", default="cub", choices=["cub", "imageneta"])
+    ap.add_argument("--dataset", default="cub", choices=["cub", "imageneta", "imagenetr"])
     a = ap.parse_args()
-    global EXPS_DIR
-    EXPS_DIR = "cub" if a.dataset == "cub" else "ina"
+    global EXPS_DIR, CUR_DS
+    EXPS_DIR = {"cub": "cub", "imageneta": "ina", "imagenetr": "inr"}[a.dataset]
+    CUR_DS = a.dataset if a.dataset != "cub" else "imageneta"
     run_smoke = {}
     for item in a.runs:
         run, _, smoke = item.partition(":")

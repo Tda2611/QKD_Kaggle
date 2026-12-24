@@ -1120,6 +1120,24 @@ class VisionTransformer(nn.Module):
         res['features'] = outcome
         return res
 
+    def _control_features(self, x):
+        """Diagnostic controls selected by ``adaptation_mode`` (default 'full' = unchanged behaviour).
+
+        headonly : ViT without any adapter (train and test); only the head learns.
+        firstonly: after the first task's adapter is stored, every later task and all test passes use that
+                   frozen adapter alone (no new adapter, no router); only the head learns.
+        Returns None when the normal QKD path must run.
+        """
+        mode = getattr(self, 'adaptation_mode', 'full')
+        if mode == 'headonly':
+            adapters = None
+        elif mode == 'firstonly' and len(self.adapter_list) > 0:
+            adapters = self.adapter_list[0]
+        else:
+            return None
+        outcome = self._features_from_embedded(self._embed_input(x), adapters)
+        return {'x': outcome, 'pre_logits': outcome, 'features': outcome}
+
     def forward(self, x, test=False, fc_only=False, quan=False):
         if fc_only:
             res = dict()
@@ -1128,6 +1146,9 @@ class VisionTransformer(nn.Module):
         if quan:
             res = self.forward_train_quan(x)
             return res
+        control = self._control_features(x)
+        if control is not None:      # diagnostic controls: headonly / firstonly (see _control_features)
+            return self.forward_head(control)
         if self.method_variant == 'paper_qkd' and not test:
             return self.forward_train_paper_qkd(x)
         if self.method_variant == 'paper_qkd' and test:

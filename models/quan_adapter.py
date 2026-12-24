@@ -47,6 +47,12 @@ class Learner(BaseLearner):
         self.classifier_alignment = args.get("classifier_alignment", True)
         self.ca_stats_consistent = bool(args.get("ca_stats_consistent", False))
         self.ca_head_only = bool(args.get("ca_head_only", False))
+        self.adaptation_mode = args.get("adaptation_mode", "full")
+        if self.adaptation_mode not in ("full", "headonly", "firstonly"):
+            raise ValueError("adaptation_mode must be full, headonly or firstonly")
+        if self.adaptation_mode != "full" and not self.paper_qkd:
+            raise ValueError("adaptation_mode controls require method_variant=paper_qkd")
+        self._network.backbone.adaptation_mode = self.adaptation_mode
         if self.ca_stats_consistent and not self.paper_qkd:
             raise ValueError("ca_stats_consistent requires method_variant=paper_qkd")
         self.lca_lambda = float(args.get("lca_lambda", 0.0))
@@ -142,7 +148,8 @@ class Learner(BaseLearner):
         adapter_end_time = time.time()
         adapter_time = adapter_end_time - adapter_start_time
 
-        self._network.backbone.add_adapter_to_list()
+        if self.adaptation_mode == "full" or (self.adaptation_mode == "firstonly" and self._cur_task == 0):
+            self._network.backbone.add_adapter_to_list()
 
         # 阶段2: 训练量子识别器
         if self.paper_qkd:

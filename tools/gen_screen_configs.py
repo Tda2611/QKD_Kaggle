@@ -74,6 +74,8 @@ def main():
     ap.add_argument("--night3", action="store_true", help="logit-diagnostic reruns (seed 1993)")
     ap.add_argument("--night5", action="store_true", help="logit-dump runs (CUB in exps/cub, ImageNet-A in exps/ina)")
     ap.add_argument("--night7", action="store_true", help="fusion-rule evaluation (MODE_EVAL) on ImageNet-A, 5 tasks")
+    ap.add_argument("--night11", action="store_true", help="ImageNet-R, 10 tasks: headonly / firstonly controls with classifier alignment (matches the QOrth report setup)")
+    ap.add_argument("--night10", action="store_true", help="controls on ImageNet-A: headonly / firstonly with classifier alignment")
     ap.add_argument("--night9", action="store_true", help="classifier-alignment ablation on ImageNet-A: original CA stats (test=False) vs ca_stats_consistent")
     ap.add_argument("--night8", action="store_true", help="paper-exact router training (historical_only) with MODE_EVAL, ImageNet-A")
     ap.add_argument("--night4", action="store_true", help="ImageNet-A configs (exps/ina), 3-task, seed 1993")
@@ -112,6 +114,43 @@ def main():
                 json.dump(cfg, f, indent=2)
                 f.write("\n")
             print(path)
+        return
+    if a.night11:
+        out_dir = os.path.join(ROOT, "exps", "inr")
+        os.makedirs(out_dir, exist_ok=True)
+        for suf, newsuf in (("3task", "10task"), ("smoke", "smoke")):
+            with open(os.path.join(ROOT, "exps", "ina", f"ina_base_align_legacy_{suf}.json"), encoding="utf-8") as fh:
+                src = json.load(fh)
+            for mode in ("headonly", "firstonly"):
+                cfg = dict(src)
+                cfg.pop("max_tasks_to_run", None)
+                if suf == "smoke":
+                    cfg["max_tasks_to_run"] = 2
+                name = f"inr_{mode}_align_{newsuf}"
+                cfg.update(prefix=name, dataset="imagenetr", adaptation_mode=mode, seed=[1993])
+                path = os.path.join(out_dir, name + ".json")
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(cfg, f, indent=2)
+                    f.write("\n")
+                print(path)
+        return
+    if a.night10:
+        out_dir = os.path.join(ROOT, "exps", "ina")
+        os.makedirs(out_dir, exist_ok=True)
+        for suf in ("3task", "smoke"):
+            with open(os.path.join(out_dir, f"ina_base_align_legacy_{suf}.json"), encoding="utf-8") as fh:
+                src = json.load(fh)
+            for mode in ("headonly", "firstonly"):
+                for seed in ([1993, 1994] if suf == "3task" else [1993]):
+                    cfg = dict(src)
+                    tag = f"_s{seed}" if seed != 1993 else ""
+                    name = f"ina_{mode}_align_{suf}{tag}"
+                    cfg.update(prefix=name, adaptation_mode=mode, seed=[seed])
+                    path = os.path.join(out_dir, name + ".json")
+                    with open(path, "w", encoding="utf-8") as f:
+                        json.dump(cfg, f, indent=2)
+                        f.write("\n")
+                    print(path)
         return
     if a.night9:
         out_dir = os.path.join(ROOT, "exps", "ina")
