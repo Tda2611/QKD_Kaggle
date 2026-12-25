@@ -324,3 +324,13 @@ Chi tiết: results/night8_comparison.md.
 - Hệ quả cho router: nếu adapter task sau gần như không thêm, router có rất ít thứ để chọn. Khớp với khoảng cách oracle nhỏ ở đêm 8.
 
 Chi tiết: results/night10_comparison.md.
+
+---
+
+## 16. Kết quả đêm 11: control headonly / firstonly trên ImageNet-R (10 task, seed 1993)
+
+- firstonly: avg 84.32, final 79.36; headonly: avg 72.38, final 65.94; NCM đóng băng không alignment: avg 60.86, final 53.4.
+- Adapter task 0 cho +13.4 điểm final; alignment trên backbone đóng băng cho +11.5 điểm avg so với NCM.
+- Cùng mức với báo cáo QOrth (firstonly 77.52, headonly 65.74) nhưng khác tập đánh giá (test 5,998 ảnh so với validation 4,805 ảnh). Chưa chạy nhánh full trên ImageNet-R.
+
+Chi tiết: results/night11_comparison.md.
